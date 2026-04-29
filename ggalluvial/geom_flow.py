@@ -186,8 +186,6 @@ class GeomFlow(Geom):
 
         # Drop one-sided flows.
         data = data.dropna().reset_index(drop=True)
-        if data.empty:
-            return grid.null_grob()
 
         flow_pos = [
             c
@@ -263,10 +261,13 @@ class GeomFlow(Geom):
             row_aes_df = pd.DataFrame({k: [v] * n_path for k, v in row_aes.items()})
             f_data = pd.concat([f_path.reset_index(drop=True), row_aes_df], axis=1)
 
-            if coord is not None and hasattr(coord, "transform"):
-                f_coords = coord.transform(f_data, panel_params)
-            else:
+            # R: ``f_coords <- coord$transform(...)`` (geom-flow.r:144); R
+            # never checks attribute existence on coord.  ``coord is None``
+            # only happens in unit-test probes.
+            if coord is None:
                 f_coords = f_data
+            else:
+                f_coords = coord.transform(f_data, panel_params)
 
             is_full = outline_type == "full"
             lw_or_sz = null_default(f_coords.get("linewidth"), f_coords.get("size"))
@@ -319,18 +320,14 @@ class GeomFlow(Geom):
                         gp=line_gp,
                     )
                 )
-            line_grob = (
-                grid.grob_tree(*line_grobs) if line_grobs else grid.null_grob()
-            )
+            line_grob = grid.grob_tree(*line_grobs)
             grobs.append(grid.grob_tree(polygon_grob, line_grob))
 
-        if not grobs:
-            return grid.null_grob()
+        # R: ``do.call(grid::grobTree, grobs)`` then ``grob$name <-
+        # grobName(grob, "geom_flow")``.  An empty ``grobs`` list yields an
+        # empty gTree (not a nullGrob), matching R's behaviour.
         out = grid.grob_tree(*grobs)
-        try:
-            out.name = grid.grob_name(out, "geom_flow")
-        except Exception:  # noqa: BLE001
-            pass
+        out.name = grid.grob_name(out, "geom_flow")
         return out
 
 

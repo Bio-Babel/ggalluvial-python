@@ -217,14 +217,16 @@ class StatStratum(Stat):
 
         data = data.copy()
         data["yneg"] = data["y"] < 0
-        # R: `data$lode <- data$alluvium`.  When `alluvium` is absent in R,
-        # this is `data$lode <- NULL` which removes the (non-existent) column,
-        # so `lode` simply doesn't appear in the result.
-        has_lode = "alluvium" in data.columns
-        if has_lode:
-            data["lode"] = data["alluvium"]
+        # R: `data$lode <- data$alluvium`.  R then computes `agg_lode` only
+        # if ``data$lode`` is non-null *before* the sum-aggregate, but the
+        # subsequent `if (! is.null(data$lode))` merge gate runs *after*
+        # ``data`` has been replaced by the sum-aggregate (which drops the
+        # `lode` column), so the merge never fires and the final result has
+        # no ``lode`` column.  We therefore skip the merge entirely.  R
+        # still resolves ``distill_fun(distill)`` in this branch (which
+        # validates the parameter); we do the same below for parity.
 
-        distill_fn = distill_fun(distill)
+        distill_fun(distill)  # validate the parameter (R parity)
 
         weight = data.get("weight")
         if "weight" in data.columns:
@@ -241,14 +243,6 @@ class StatStratum(Stat):
         only_vars = list(diff_aes)
         sum_vars = ["y", "n", "count"]
 
-        agg_lode = None
-        if has_lode:
-            agg_lode = (
-                data.groupby(by_vars, observed=True, sort=False, dropna=True)["lode"]
-                .agg(distill_fn)
-                .reset_index()
-            )
-
         if only_vars:
             agg_only = (
                 data.groupby(by_vars, observed=True, sort=False, dropna=True)[only_vars]
@@ -258,15 +252,15 @@ class StatStratum(Stat):
         else:
             agg_only = None
 
+        # R's `sum()` propagates NA; pandas' default groupby `.sum()` skips
+        # NaNs.  Use ``agg`` with explicit ``skipna=False`` to match.
         agg_sum = (
             data.groupby(by_vars, observed=True, sort=False, dropna=True)[sum_vars]
-            .sum()
+            .agg(lambda s: s.sum(skipna=False))
             .reset_index()
         )
 
         result = agg_sum
-        if agg_lode is not None:
-            result = result.merge(agg_lode, on=by_vars, how="left")
         if agg_only is not None:
             result = result.merge(agg_only, on=by_vars, how="left")
 

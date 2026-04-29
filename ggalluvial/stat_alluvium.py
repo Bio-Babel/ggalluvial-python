@@ -81,7 +81,10 @@ def _guide_lodes(
         np.full((len(alluv_dep), len(alluv_x)), np.nan, dtype=float),
         columns=alluv_x,
     )
-    ord_mat.index = alluv_dep["alluvium"].astype(str).values
+    # R: ``dimnames(ord_mat) <- list(alluv_dep$alluvium, alluv_x)``;
+    # keep the alluvium values in their native dtype so downstream merges on
+    # ``alluvium`` align without an extra round-trip through ``str``.
+    ord_mat.index = pd.Index(alluv_dep["alluvium"].to_numpy(), name="alluvium")
 
     for xx in alluv_x:
         i = alluv_x.index(xx)
@@ -423,27 +426,29 @@ class StatAlluvium(Stat):
             lode_guidance = _LODE_GUIDANCE_BY_NAME[lode_guidance]
 
         lode_ord = _guide_lodes(data, lode_guidance)
-        # Convert lode_ord to long form ('rem_deposit' per (x, alluvium)).
-        uniq_x = sorted(data["x"].unique())
-        lode_ord.columns = [str(x) for x in uniq_x]
-        # `lode_ord.index` carries alluvium labels.
-        lode_ord_long = lode_ord.reset_index().rename(columns={"index": "alluvium"})
+        # R/stat-alluvium.r:333 sets ``names(lode_ord) <- sort(unique(data$x))``;
+        # on a factor ``x`` that returns the factor levels (category order)
+        # — *not* lexicographic order.  ``_guide_lodes`` already produced
+        # ``lode_ord`` whose columns came from ``to_alluvia_form`` and
+        # therefore respect Categorical / factor-level order; the columns
+        # are already correct, so we melt directly without reassigning.
+        lode_ord_long = lode_ord.reset_index()
+        # The index name was set to ``alluvium`` in ``_guide_lodes``.
         lode_ord_long = lode_ord_long.melt(
             id_vars="alluvium", var_name="x", value_name="rem_deposit"
         )
-        # Match `x` back to original dtype.
-        match_idx = lode_ord_long["x"].astype(str).map(
-            {str(x): x for x in uniq_x}
-        )
-        lode_ord_long["x"] = match_idx
-        # Coerce alluvium to its original dtype if numeric.
-        if pd.api.types.is_numeric_dtype(data["alluvium"]):
-            lode_ord_long["alluvium"] = pd.to_numeric(
-                lode_ord_long["alluvium"], errors="coerce"
+        # ``melt`` casts column labels to ``object``; cast back to ``data["x"]``'s
+        # native dtype so the merge below preserves it (otherwise a numeric
+        # ``x`` is promoted to object on output, and a downstream discrete
+        # scale re-trains the values as new strings).
+        if isinstance(data["x"].dtype, pd.CategoricalDtype):
+            lode_ord_long["x"] = pd.Categorical(
+                lode_ord_long["x"],
+                categories=list(data["x"].cat.categories),
             )
-        data = data.merge(
-            lode_ord_long, on=["x", "alluvium"], how="left"
-        )
+        else:
+            lode_ord_long["x"] = lode_ord_long["x"].astype(data["x"].dtype)
+        data = data.merge(lode_ord_long, on=["x", "alluvium"], how="left")
 
         # Identify fissures.
         n_lodes = data[["x", "stratum"]].drop_duplicates().shape[0]
@@ -455,13 +460,15 @@ class StatAlluvium(Stat):
         if not fissure_aes:
             data["fissure"] = 1
         else:
+            # R: ``as.integer(interaction(data[, rev(fissure_aes)], drop=TRUE))``;
+            # an NA-valued aesthetic yields ``NA_integer_`` for that row.
+            # ``factor_interaction`` already returns ``NaN`` for NA tuples,
+            # so keep float to preserve NA semantics through the sort.
             interaction_codes = factor_interaction(
                 [data[a] for a in reversed(fissure_aes)], drop=True
             )
             sign = data["yneg"].astype(int).to_numpy() * absolute + reverse
-            data["fissure"] = interaction_codes.astype(int) * np.power(
-                -1, sign
-            ).astype(int)
+            data["fissure"] = interaction_codes * np.power(-1.0, sign)
 
         # `prop` for after_stat.
         x_sums = (
@@ -500,11 +507,12 @@ class StatAlluvium(Stat):
                         data.loc[mask, "y"].to_numpy()
                     )
 
-        for col in ("rem_deposit", "fissure", "fan"):
+        # R/stat-alluvium.r:396-399 drops these unconditionally before
+        # ymin/ymax are derived; ``order`` is also discarded regardless of
+        # its values (R: ``data$order <- NULL``).
+        for col in ("rem_deposit", "order", "fissure", "fan"):
             if col in data.columns:
                 data = data.drop(columns=[col])
-        if "order" in data.columns and data["order"].isna().all():
-            data = data.drop(columns=["order"])
         data["ymin"] = data["ycum"] - data["y"].abs() / 2
         data["ymax"] = data["ycum"] + data["y"].abs() / 2
         data["y"] = data["ycum"]
@@ -520,17 +528,15 @@ class StatAlluvium(Stat):
         data["axis"] = contiguate(data["x"])
 
         # `flow = axis - cumsum(cont)` per alluvium.
-        data["flow"] = (
-            data.groupby("alluvium", observed=True, sort=False, dropna=False)
-            .apply(
-                lambda d: pd.Series(
-                    d["axis"].to_numpy() - np.cumsum(d["cont"].astype(int).to_numpy()),
-                    index=d.index,
-                ),
-                include_groups=False,
-            )
-            .reset_index(level=0, drop=True)
-        )
+        # R: ``mutate(group_by(data, alluvium), flow = axis - cumsum(cont))``
+        # (stat-alluvium.r:413-414).  We use ``groupby.transform`` so the
+        # result is always a Series indexed identically to ``data`` even
+        # when a panel contains only one alluvium (groupby.apply may auto-
+        # pivot a Series of length-1 group output to a DataFrame).
+        cont_cs = data.groupby(
+            "alluvium", observed=True, sort=False, dropna=False
+        )["cont"].transform(lambda x: x.astype(int).cumsum())
+        data["flow"] = data["axis"].to_numpy() - cont_cs.to_numpy()
         data["group"] = factor_interaction(
             [data["alluvium"], data["flow"]], drop=True
         )

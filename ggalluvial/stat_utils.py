@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Iterable, Optional, Sequence, Union
+from typing import Any, Callable, Iterable, Optional, Sequence
 
 import numpy as np
 import pandas as pd
 
-from ._utils import most, xtfrm
+from ._utils import DISTILL_VALS, most, xtfrm
 from .alluvial_data import (
     is_alluvia_form,
     is_lodes_form,
@@ -289,9 +289,6 @@ def cumulate(x: Sequence[float]) -> np.ndarray:
     rev = arr[::-1]
     out_rev = np.cumsum(rev) - rev / 2.0
     return out_rev[::-1]
-
-
-DISTILL_VALS: tuple[str, ...] = ("first", "last", "most")
 
 
 def distill_fun(distill: Any) -> Callable[[Any], Any]:

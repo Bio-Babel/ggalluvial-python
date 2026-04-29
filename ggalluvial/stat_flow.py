@@ -38,7 +38,11 @@ def _match_flows(
 ) -> pd.DataFrame:
     """Spread *var* into ``from``/``to`` columns and recombine via interaction.
 
-    R: ``match_flows`` (stat-flow.r:336).
+    R: ``match_flows`` (stat-flow.r:336).  The R reference returns *var_col*
+    as a factor whose level labels are ``paste(link, from, to, sep = ".")``.
+    We mirror that with a pandas ``Categorical`` so downstream sorts honour
+    the level order while the persisted CSV value is the same label string
+    R writes (``"1.-2.-2"`` etc.).
 
     Parameters
     ----------
@@ -49,28 +53,55 @@ def _match_flows(
     var_col : str
         Output interaction column name (e.g. ``"adj_deposit"``).
     """
+    # Use ``pivot`` (not ``pivot_table``) so missing flow halves stay
+    # ``NaN`` instead of being dropped or aggregated.  R's
+    # ``tidyr::spread`` likewise preserves NA.  ``pivot`` raises on
+    # duplicate (alluvium, link, flow) keys, matching tidyr's error.
     pivot = (
         data[["alluvium", "link", "flow", var]]
-        .pivot_table(
-            index=["alluvium", "link"],
-            columns="flow",
-            values=var,
-            aggfunc="first",
-            sort=False,
-            observed=False,
-        )
+        .pivot(index=["alluvium", "link"], columns="flow", values=var)
         .reset_index()
     )
     pivot.columns.name = None
-    # Interaction (link, from, to) → integer codes.
-    cols = []
+    cols: list[str] = []
     if "from" in pivot.columns:
         cols.append("from")
     if "to" in pivot.columns:
         cols.append("to")
-    pivot[var_col] = factor_interaction(
-        [pivot["link"]] + [pivot[c] for c in cols], drop=True
-    )
+    factor_cols = [pivot["link"]] + [pivot[c] for c in cols]
+    codes = factor_interaction(factor_cols, drop=True)
+
+    # Build R-matching factor labels: paste(link, from, to, sep = ".").
+    # NaN in any input → NaN code → NaN label.
+    def _fmt(v: Any) -> str:
+        if pd.isna(v):
+            return "NA"
+        if isinstance(v, float) and v.is_integer():
+            return str(int(v))
+        return str(v)
+
+    label_parts = [pivot[c].map(_fmt) for c in (["link"] + cols)]
+    labels = label_parts[0]
+    for lp in label_parts[1:]:
+        labels = labels.str.cat(lp, sep=".")
+
+    # Resolve unique level labels by code so categories match R's
+    # ``levels(interaction(..., drop=TRUE))`` ordering.
+    code_to_label: Dict[int, str] = {}
+    for code, lab in zip(codes, labels):
+        if pd.isna(code):
+            continue
+        c = int(code)
+        if c not in code_to_label:
+            code_to_label[c] = lab
+    ordered_codes = sorted(code_to_label)
+    categories = [code_to_label[c] for c in ordered_codes]
+
+    cat_values = [
+        pd.NA if pd.isna(c) else code_to_label[int(c)] for c in codes
+    ]
+    pivot[var_col] = pd.Categorical(cat_values, categories=categories)
+
     return data.merge(pivot[["alluvium", var_col]], on="alluvium", how="left")
 
 
@@ -209,13 +240,18 @@ class StatFlow(Stat):
 
         if aes_bind is not None:
             if isinstance(aes_bind, bool):
+                # R sets ``aes.bind.rep <- if (aes.bind) "flow" else "none"``
+                # and immediately ``match.arg`` partial-matches ``"flow"`` to
+                # ``"flows"``.  Mirror that here so the warning text reads
+                # the same as R but the canonical value matches the choices
+                # below.
                 rep = "flow" if aes_bind else "none"
                 warnings.warn(
                     "Logical values of `aes_bind` are deprecated; "
                     f"replacing {aes_bind} with '{rep}'.",
                     stacklevel=2,
                 )
-                aes_bind = rep
+                aes_bind = "flows" if rep == "flow" else rep
             if aes_bind not in ("none", "flows", "alluvia"):
                 raise ValueError(
                     f"`aes_bind` must be 'none' / 'flows' / 'alluvia'; got {aes_bind!r}"
@@ -254,13 +290,16 @@ class StatFlow(Stat):
         if not fissure_aes:
             data["fissure"] = 1
         else:
+            # R: ``as.integer(interaction(data[, rev(fissure_aes)], drop=TRUE))
+            # * (-1) ^ (data$yneg * absolute + reverse)``.  R's ``as.integer``
+            # on a missing factor preserves NA; the cheap ``astype(int)``
+            # raises (or produces garbage) on NaN.  Stay in float so NaN
+            # passes through unchanged.
             interaction_codes = factor_interaction(
                 [data[a] for a in reversed(fissure_aes)], drop=True
             )
             sign = data["yneg"].astype(int).to_numpy() * absolute + reverse
-            data["fissure"] = interaction_codes.astype(int) * np.power(
-                -1, sign
-            ).astype(int)
+            data["fissure"] = interaction_codes * np.power(-1.0, sign)
 
         # Stack to flow halves.
         ran_x = (data["x"].min(), data["x"].max())
@@ -407,7 +446,10 @@ class StatFlow(Stat):
                         )
 
         # Cleanup helper columns.
-        for col in ("fissure", "adj_deposit", "adj_fissure", "adj_order", "link"):
+        # R/stat-flow.r:315-318 drops only ``fissure``, ``adj_deposit``,
+        # ``adj_fissure``, ``link`` -- ``adj_order`` is preserved in the
+        # output (kept downstream by `geom_flow`).
+        for col in ("fissure", "adj_deposit", "adj_fissure", "link"):
             if col in data.columns:
                 data = data.drop(columns=[col])
         data["ymin"] = data["ycum"] - data["y"].abs() / 2

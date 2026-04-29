@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from ._devel import defunct_parameter
-from ._utils import most
+from ._utils import DISTILL_VALS, most
 
 __all__ = [
     "is_lodes_form",
@@ -127,7 +127,6 @@ def _discern_data(
             codes = pd.Categorical(s).codes
         # R: axis_levels = as.numeric(as.factor(data[[axes[i]]]))
         # which is 1-based.  pandas codes are 0-based with -1 for NA.
-        valid = codes >= 0
         new_col_values: list[Any] = [None] * len(s)
         level_inds = new_levels[i_levels[k] : i_levels[k + 1]]
         for row_ix, code in enumerate(codes):
@@ -155,9 +154,6 @@ def _make_unique(values: Sequence[str]) -> list[str]:
             counts[v] = 0
             out.append(v)
     return out
-
-
-_DISTILL_VALS: tuple[str, ...] = ("first", "last", "most")
 
 
 def _resolve_named_function(name: str) -> Callable[[Any], Any] | None:
@@ -193,7 +189,7 @@ def _distill_fun(
     if callable(distill):
         return distill
     if isinstance(distill, str):
-        if distill in _DISTILL_VALS:
+        if distill in DISTILL_VALS:
             if distill == "first":
                 return lambda s: pd.Series(s).iloc[0]
             if distill == "last":
@@ -207,7 +203,7 @@ def _distill_fun(
             return fn
         raise ValueError(
             f"Unknown distill name {distill!r}; expected one of "
-            f"{_DISTILL_VALS}, a callable, or a name resolvable in "
+            f"{DISTILL_VALS}, a callable, or a name resolvable in "
             f"numpy/pandas/builtins."
         )
     raise TypeError("`distill` must be a callable or string name.")
@@ -506,7 +502,13 @@ def to_lodes_form(
             c for c in melted.columns if c != id_var
         ]
         merged = merged[ordered_cols]
-        return merged.reset_index(drop=True)
+        # R: ``merge`` defaults to ``sort=TRUE``, sorting by ``by``.  Use a
+        # stable sort so that within-id row order from ``melt`` (i.e. axis
+        # order driven by ``factor_key = TRUE``) is preserved.
+        merged = merged.sort_values(
+            id_var, na_position="last", kind="stable"
+        ).reset_index(drop=True)
+        return merged
 
     return melted.reset_index(drop=True)
 
@@ -537,10 +539,11 @@ def to_alluvia_form(
         Column linking lodes of the same alluvium.
     distill : bool | str | callable
         Strategy for variables that vary within an ``id``:
-        ``False`` drops them with a warning; ``True`` (or ``"first"``)
-        keeps the first observed value; ``"last"`` keeps the last;
-        ``"most"`` keeps the modal value; a callable is applied to the
-        within-id Series.
+        ``False`` drops them with a warning; ``"first"`` keeps the first
+        observed value; ``"last"`` keeps the last; ``"most"`` keeps the
+        modal value; a callable is applied to the within-id Series.
+        ``True`` aborts (matching R: ``stopifnot(is.function(distill))``
+        in ``R/alluvial-data.r:266``).
 
     Returns
     -------
@@ -577,21 +580,19 @@ def to_alluvia_form(
         }
         distill_vars = [c for c, n in within_id_counts.items() if n > uniq_id]
 
-        # Intentional bug-fix vs. R: in R/alluvial-data.r:251-266, when
-        # ``distill = TRUE`` the code sets ``distill <- "first"`` (a
-        # character) and then calls ``stopifnot(is.function(distill))``,
-        # which always aborts.  We follow through with ``distill_fun`` so
-        # ``distill=True`` actually does what its docstring promises.
+        # R/alluvial-data.r:251-266: when ``distill = TRUE`` the R code sets
+        # ``distill <- "first"`` (a character) and then calls
+        # ``stopifnot(is.function(distill))``, which always aborts.  We
+        # mirror R's abort exactly.
         if isinstance(distill, bool):
             if distill:
-                distill_resolved: Any = "first"
-            else:
-                warnings.warn(
-                    "The following variables vary within `id`s "
-                    f"and will be dropped: {', '.join(distill_vars)}",
-                    stacklevel=2,
-                )
-                distill_resolved = None
+                raise TypeError("is.function(distill) is not TRUE")
+            warnings.warn(
+                "The following variables vary within `id`s "
+                f"and will be dropped: {', '.join(distill_vars)}",
+                stacklevel=2,
+            )
+            distill_resolved: Any = None
         else:
             distill_resolved = distill
 
@@ -608,19 +609,30 @@ def to_alluvia_form(
             )
         work = work.drop(columns=distill_vars)
 
-    # Spread.
-    res = work.pivot_table(
-        index=[c for c in work.columns if c not in (key_var, value_var)],
-        columns=key_var,
-        values=value_var,
-        aggfunc="first",
-        sort=False,
-        observed=True,
+    # Spread.  Use ``pivot`` (not ``pivot_table``) so that:
+    #   * NA values in the index are preserved (R: ``tidyr::spread`` keeps
+    #     ``NA`` ids — pandas ``pivot_table`` drops NaN-index by default).
+    #   * Output rows are sorted by index (R: ``tidyr::spread`` sorts
+    #     alphabetically/by factor level), and pivoted columns are sorted
+    #     by key value (or factor level when ``key_var`` is Categorical).
+    # ``is_lodes_form`` validates that ``(key_var, id_var)`` pairs are
+    # unique, so ``pivot`` is safe (no aggregation needed).
+    index_cols = [c for c in work.columns if c not in (key_var, value_var)]
+    res = work.pivot(
+        index=index_cols, columns=key_var, values=value_var
     ).reset_index()
     # Drop the column-axis name (mimics tidyr::spread).
     res.columns.name = None
+    # ``pivot`` places NaN-index rows first; R sorts NA last.
+    res = res.sort_values(
+        index_cols, na_position="last", kind="stable"
+    ).reset_index(drop=True)
 
     if distill_data is not None:
         res = distill_data.merge(res, on=id_var, how="right")
+        # R: ``merge`` defaults to ``sort=TRUE``, sorting by ``by``.
+        res = res.sort_values(
+            id_var, na_position="last", kind="stable"
+        ).reset_index(drop=True)
 
     return res

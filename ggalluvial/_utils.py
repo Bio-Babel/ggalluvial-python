@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Sequence
+from typing import Any, Sequence
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,7 @@ import pandas as pd
 __all__ = [
     "COLOR_DIFF_AESTHETICS",
     "TEXT_AESTHETICS",
+    "DISTILL_VALS",
     "most",
     "null_default",
     "or_else",
@@ -47,6 +48,12 @@ TEXT_AESTHETICS: tuple[str, ...] = (
     "fontface",
     "lineheight",
 )
+
+# Named ``distill`` strategies accepted by ``to_alluvia_form`` and
+# ``StatAlluvium`` (R: ``distill_fun`` in stat-utils.r and alluvial-data.r;
+# kept here so both modules can share the single source of truth without
+# the cyclic import that would arise from co-locating it).
+DISTILL_VALS: tuple[str, ...] = ("first", "last", "most")
 
 
 def most(x: Any) -> Any:
@@ -121,23 +128,13 @@ def xtfrm(x: Any) -> np.ndarray:
         return codes + 1.0
     if pd.api.types.is_numeric_dtype(s):
         return s.to_numpy(dtype=float, na_value=np.nan)
-    # General path — sort unique values, then map back via searchsorted.
-    arr = s.to_numpy()
-    uniq = pd.unique(s.dropna())
-    try:
-        order = np.argsort(uniq, kind="stable")
-        sorted_uniq = uniq[order]
-    except TypeError:
-        sorted_uniq = sorted(uniq, key=str)
-    # Build a mapping value → 1-based rank.
-    rank = {v: i + 1 for i, v in enumerate(sorted_uniq)}
-    out = np.empty(len(arr), dtype=float)
-    for k, v in enumerate(arr):
-        if pd.isna(v):
-            out[k] = np.nan
-        else:
-            out[k] = rank.get(v, np.nan)
-    return out
+    # General path — R's ``xtfrm.default`` is
+    # ``rank(x, na.last = "keep", ties.method = "min")``.  Tied values get the
+    # minimum of their sort positions (e.g. ``c("b","a","a","c") -> 3,1,1,4``)
+    # rather than dense rank.
+    return s.rank(method="min", na_option="keep").to_numpy(
+        dtype=float, na_value=np.nan
+    )
 
 
 def factor_interaction(
@@ -178,9 +175,15 @@ def factor_interaction(
             per_col_levels.append(list(s.cat.categories))
         else:
             uniq = pd.unique(s.dropna())
-            try:
+            # R's ``factor()`` coerces mixed-type vectors to character before
+            # sorting (R's vectors are homogeneous; cross-type elements are
+            # auto-coerced).  Python ``object`` dtype Series may genuinely
+            # carry mixed types, so dispatch on dtype: numeric sorts
+            # numerically, anything else (including mixed object) sorts
+            # by string repr — same outcome as R's character coercion.
+            if pd.api.types.is_numeric_dtype(uniq.dtype) and not pd.api.types.is_bool_dtype(uniq.dtype):
                 per_col_levels.append(sorted(uniq))
-            except TypeError:
+            else:
                 per_col_levels.append(sorted(uniq, key=str))
 
     # Build the full Cartesian level grid in R's order:

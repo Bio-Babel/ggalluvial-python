@@ -72,6 +72,10 @@ class GeomStratum(GeomRect):
             if c not in ("x", "y", "xmin", "xmax", "ymin", "ymax")
         ]
 
+        # R uses a singleton ``ggproto`` instance; reuse one Python instance
+        # for the whole panel rather than re-instantiating per row.
+        geom_polygon = GeomPolygon()
+
         polys: list[Any] = []
         for _, row in data.iterrows():
             poly = rect_to_poly(
@@ -80,25 +84,20 @@ class GeomStratum(GeomRect):
                 float(row["ymin"]),
                 float(row["ymax"]),
             )
-            row_aes = pd.DataFrame(
-                {c: [row[c]] for c in strat_aes if c in row.index}
-            )
+            row_aes = pd.DataFrame({c: [row[c]] for c in strat_aes})
             row_aes = pd.concat([row_aes] * 5, ignore_index=True)
             stratum_data = pd.concat(
                 [poly.reset_index(drop=True), row_aes], axis=1
             )
             stratum_data["group"] = 1
             polys.append(
-                GeomPolygon().draw_panel(stratum_data, panel_params, coord)
+                geom_polygon.draw_panel(stratum_data, panel_params, coord)
             )
 
-        if not polys:
-            return grid.null_grob()
+        # R: ``do.call(grid::grobTree, polys)`` returns an empty gTree
+        # when ``polys`` is empty (not a null grob).  Match that.
         grob = grid.grob_tree(*polys)
-        try:
-            grob.name = grid.grob_name(grob, "geom_stratum")
-        except Exception:  # noqa: BLE001
-            pass
+        grob.name = grid.grob_name(grob, "geom_stratum")
         return grob
 
 

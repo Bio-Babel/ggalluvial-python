@@ -170,16 +170,14 @@ def test_to_alluvia_form_round_trip(titanic_alluvia: pd.DataFrame) -> None:
     assert wide.shape[0] == titanic_alluvia.shape[0]
 
 
-def test_to_alluvia_form_distill_true_runs() -> None:
-    """Regression: ``distill=True`` succeeds in Python (R aborts via stopifnot).
+def test_to_alluvia_form_distill_true_aborts() -> None:
+    """``distill=True`` aborts to mirror R (``stopifnot(is.function(distill))``).
 
-    R/alluvial-data.r:251-266 sets ``distill <- "first"`` and then calls
-    ``stopifnot(is.function(distill))`` which always aborts.  This Python
-    port treats ``True`` as a synonym for ``"first"`` and runs the distill
-    pipeline through; documented in `08_validation.md` as an intentional
-    bug-fix.
+    R/alluvial-data.r:251-266 sets ``distill <- "first"`` (a character) and
+    then calls ``stopifnot(is.function(distill))`` which always aborts when
+    a variable varies within ``id``.  The Python port matches that
+    behaviour exactly so users see the same failure mode as R.
     """
-    # Build a long-form frame where one non-key column varies within id.
     df = pd.DataFrame(
         {
             "x": [1, 2, 1, 2],
@@ -188,11 +186,8 @@ def test_to_alluvia_form_distill_true_runs() -> None:
             "varies_within_id": ["A", "B", "C", "C"],
         }
     )
-    with pytest.warns(UserWarning, match="Distilled"):
-        out = to_alluvia_form(df, key="x", value="stratum", id="id", distill=True)
-    # `varies_within_id` has been distilled (first value retained per id).
-    assert "varies_within_id" in out.columns
-    assert out.set_index("id")["varies_within_id"].to_dict() == {1: "A", 2: "C"}
+    with pytest.raises(TypeError, match="is.function"):
+        to_alluvia_form(df, key="x", value="stratum", id="id", distill=True)
 
 
 def test_to_alluvia_form_distill_named_function() -> None:

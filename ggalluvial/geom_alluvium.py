@@ -136,17 +136,15 @@ def data_to_alluvium(
     i_once = np.linspace(0.0, 1.0, int(segments) + 1)
     f_once = curve_fn(i_once)
 
-    # R/geom-alluvium.r:260 reads ``data$w`` here (almost certainly a
-    # vestigial typo; the column written upstream by
-    # ``GeomAlluvium$draw_group`` is ``width``).  We mirror R's literal
-    # behaviour: prefer ``data["w"]`` when present, fall back to
-    # ``data["width"]``, and finally to a 1/3 default.
+    # R/geom-alluvium.r:260 reads ``data$w``.  Because R's ``$`` performs
+    # partial column-name matching, this resolves to ``data$w`` when an
+    # exact ``w`` column exists and falls back to ``data$width`` (the
+    # column written upstream by ``GeomAlluvium$draw_group``) otherwise.
+    # Mirror that resolution order here.
     if "w" in data.columns:
         widths = data["w"].to_numpy(dtype=float)
-    elif "width" in data.columns:
-        widths = data["width"].to_numpy(dtype=float)
     else:
-        widths = np.full(n, 1.0 / 3.0)
+        widths = data["width"].to_numpy(dtype=float)
     xs = data["x"].to_numpy()
     ymins = data["ymin"].to_numpy()
     ymaxs = data["ymax"].to_numpy()
@@ -303,10 +301,14 @@ class GeomAlluvium(Geom):
             [first_row_repeated, curve_data.reset_index(drop=True)], axis=1
         )
 
-        if coord is not None and hasattr(coord, "transform"):
-            coords = coord.transform(combined, panel_scales)
-        else:
+        # R: ``coords <- coord$transform(...)`` (geom-alluvium.r:148).  R has
+        # no analogue of ``hasattr``; the coord must implement transform.
+        # ``coord is None`` only occurs in unit-test probes, hence the bare
+        # passthrough — no silent fallback for malformed coord objects.
+        if coord is None:
             coords = combined
+        else:
+            coords = coord.transform(combined, panel_scales)
 
         is_full = outline_type == "full"
         lw_or_sz = null_default(coords.get("linewidth"), coords.get("size"))
@@ -330,10 +332,7 @@ class GeomAlluvium(Geom):
         )
 
         if is_full:
-            try:
-                polygon_grob.name = grid.grob_name(polygon_grob, "geom_alluvium")
-            except Exception:  # noqa: BLE001
-                pass
+            polygon_grob.name = grid.grob_name(polygon_grob, "geom_alluvium")
             return polygon_grob
 
         if outline_type == "lower":
@@ -366,10 +365,7 @@ class GeomAlluvium(Geom):
             )
         line_grob = grid.grob_tree(*line_grobs) if line_grobs else grid.null_grob()
         out = grid.grob_tree(polygon_grob, line_grob)
-        try:
-            out.name = grid.grob_name(out, "geom_alluvium")
-        except Exception:  # noqa: BLE001
-            pass
+        out.name = grid.grob_name(out, "geom_alluvium")
         return out
 
 
