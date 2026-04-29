@@ -1,0 +1,29 @@
+site_name: ggalluvial-python
+use_directory_urls: false
+theme:
+  name: material
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: numpy
+            separate_signature: true
+            show_signature_annotations: true
+            signature_crossrefs: true
+  - mkdocs-jupyter:
+      include_source: true
+
+hooks:
+  - _gen_tutorials.py
+
+nav:
+  - Home: index.md
+  - API Reference: api.md
+  - Tutorials:
+    - Alluvial plots: tutorials/ggalluvial.ipynb
+    - Labels: tutorials/labels.ipynb
+    - Order of the rectangles: tutorials/order-rectangles.ipynb

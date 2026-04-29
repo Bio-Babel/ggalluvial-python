@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ggalluvial-python"
+version = "0.12.6"
+description = "Alluvial Plots in ggplot2 — Python port of the R ggalluvial package"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-only"
+authors = [
+    { name = "Jason Cory Brunson" },
+    { name = "Quentin D. Read" },
+]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "pyarrow>=12",
+    "ggplot2-python>=4.0",
+    "rgrid-python>=4.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff"]
+docs = ["mkdocs", "mkdocstrings[python]", "mkdocs-material", "mkdocs-jupyter"]
+
+[project.urls]
+Homepage = "http://corybrunson.github.io/ggalluvial/"
+Source = "https://github.com/corybrunson/ggalluvial"
+Issues = "https://github.com/corybrunson/ggalluvial/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ggalluvial", "tutorials"]
+
+[tool.hatch.build.targets.sdist]
+include = ["ggalluvial", "tests", "tutorials", "docs", "validation", "README.md", "LICENSE", "pyproject.toml", "mkdocs.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
