@@ -6,8 +6,12 @@ import ggalluvial
 
 
 # All 36 R exports plus 4 Python additions (load_majors, load_vaccinations,
-# majors, vaccinations) = 40 names total.
+# majors, vaccinations) plus 2 release-metadata dunders (``__version__``,
+# ``__r_commit__``) = 42 names total.
 _EXPECTED_PUBLIC = {
+    # release metadata
+    "__version__",
+    "__r_commit__",
     # ggproto-equivalent classes
     "GeomAlluvium",
     "GeomFlow",
@@ -60,8 +64,9 @@ _EXPECTED_PUBLIC = {
 
 def test_all_matches_design_spec() -> None:
     assert set(ggalluvial.__all__) == _EXPECTED_PUBLIC
-    # 40 unique names total, so 36 R exports + 4 Python additions accounted for.
-    assert len(_EXPECTED_PUBLIC) == 40
+    # 42 unique names: 36 R exports + 4 Python additions + 2 release-metadata
+    # dunders.
+    assert len(_EXPECTED_PUBLIC) == 42
 
 
 def test_all_names_are_callable_or_dataframe() -> None:
