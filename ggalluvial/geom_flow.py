@@ -14,7 +14,7 @@ from ggplot2_py.geom import PT, Geom
 from ggplot2_py.layer import layer as _layer
 
 from ._options import get_option
-from ._utils import COLOR_DIFF_AESTHETICS, null_default
+from ._utils import COLOR_DIFF_AESTHETICS, match_arg, null_default
 from .geom_utils import make_curve_fun
 from .self_adjoin import self_adjoin
 
@@ -175,14 +175,8 @@ class GeomFlow(Geom):
         if segments is None:
             segments = get_option("segments")
 
-        if outline_type not in _OUTLINE_TYPES:
-            raise ValueError(
-                f"`outline_type` must be one of {_OUTLINE_TYPES}; got {outline_type!r}"
-            )
-        if aes_flow not in _AES_FLOW_TYPES:
-            raise ValueError(
-                f"`aes_flow` must be one of {_AES_FLOW_TYPES}; got {aes_flow!r}"
-            )
+        outline_type = match_arg(outline_type, _OUTLINE_TYPES)
+        aes_flow = match_arg(aes_flow, _AES_FLOW_TYPES)
 
         # Drop one-sided flows.
         data = data.dropna().reset_index(drop=True)
@@ -374,14 +368,8 @@ def geom_flow(
         Whether flows take their aesthetic from the source ("forward") or
         the destination ("backward") lode.
     """
-    if outline_type not in _OUTLINE_TYPES:
-        raise ValueError(
-            f"`outline_type` must be one of {_OUTLINE_TYPES}; got {outline_type!r}"
-        )
-    if aes_flow not in _AES_FLOW_TYPES:
-        raise ValueError(
-            f"`aes_flow` must be one of {_AES_FLOW_TYPES}; got {aes_flow!r}"
-        )
+    outline_type = match_arg(outline_type, _OUTLINE_TYPES)
+    aes_flow = match_arg(aes_flow, _AES_FLOW_TYPES)
     params: Dict[str, Any] = {
         "width": width,
         "knot_pos": knot_pos,

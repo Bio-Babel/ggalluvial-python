@@ -425,6 +425,31 @@ def test_to_alluvia_form_distill_callable() -> None:
     assert out.set_index("id")["varies"].to_dict() == {1: 2.0, 2: 4.0}
 
 
+def test_to_alluvia_form_categorical_key_column_order_matches_R() -> None:
+    """Categorical ``key_var`` levels drive pivoted column order.
+
+    R's ``tidyr::spread`` with a factor key sorts the new columns by
+    factor level (not by observed-input order).  Pandas ``pivot``
+    preserves observed-input order, which diverges when the first
+    observed value is not the first level.
+    """
+    df = pd.DataFrame(
+        {
+            "x": pd.Categorical(
+                ["a2", "a1", "a2", "a1"],
+                categories=["a1", "a2", "a3"],
+                ordered=False,
+            ),
+            "stratum": ["X", "Y", "X", "Y"],
+            "id": [1, 1, 2, 2],
+        }
+    )
+    out = to_alluvia_form(df, key="x", value="stratum", id="id")
+    # Column order: index column first, then pivoted columns in factor-level
+    # order (filtered to observed: a1 before a2; a3 was unobserved, omitted).
+    assert list(out.columns) == ["id", "a1", "a2"]
+
+
 def test_to_alluvia_form_no_within_id_variation() -> None:
     """When nothing varies within an id, distill is not invoked."""
     df = pd.DataFrame(

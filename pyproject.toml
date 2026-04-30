@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ggalluvial-python"
 version = "0.12.6"
-description = "Alluvial Plots in ggplot2 — Python port of the R ggalluvial package"
+description = "Python port of the R ggalluvial package (tracks corybrunson/ggalluvial 0.12.6 @ 285f734) — alluvial plots in ggplot2."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-only"

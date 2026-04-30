@@ -163,14 +163,14 @@ def test_geom_flow_draw_panel_empty_input() -> None:
 def test_geom_flow_draw_panel_invalid_outline_type() -> None:
     df = _flow_panel_data()
     coord, panel_params = _coord_panel()
-    with pytest.raises(ValueError, match="outline_type"):
+    with pytest.raises(ValueError, match="should be one of"):
         GeomFlow.draw_panel(df, panel_params, coord, outline_type="???")
 
 
 def test_geom_flow_draw_panel_invalid_aes_flow() -> None:
     df = _flow_panel_data()
     coord, panel_params = _coord_panel()
-    with pytest.raises(ValueError, match="aes_flow"):
+    with pytest.raises(ValueError, match="should be one of"):
         GeomFlow.draw_panel(df, panel_params, coord, aes_flow="weird")
 
 
@@ -250,7 +250,7 @@ def test_geom_alluvium_draw_group_segments_clamped() -> None:
 def test_geom_alluvium_draw_group_invalid_outline_type() -> None:
     df = _alluvium_group_data(2)
     coord, panel_params = _coord_panel()
-    with pytest.raises(ValueError, match="outline_type"):
+    with pytest.raises(ValueError, match="should be one of"):
         GeomAlluvium.draw_group(df, panel_params, coord, outline_type="weird")
 
 

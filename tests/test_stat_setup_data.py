@@ -411,7 +411,7 @@ def test_stat_alluvium_aes_bind_invalid_raises() -> None:
             "y": [1.0, 1.0, 1.0, 1.0],
         }
     )
-    with pytest.raises(ValueError, match="aes_bind"):
+    with pytest.raises(ValueError, match="should be one of"):
         StatAlluvium().compute_panel(df, scales=None, aes_bind="banana")
 
 
@@ -578,7 +578,7 @@ def test_stat_flow_aes_bind_invalid_raises() -> None:
             "y": [1.0, 1.0, 1.0, 1.0],
         }
     )
-    with pytest.raises(ValueError, match="aes_bind"):
+    with pytest.raises(ValueError, match="should be one of"):
         StatFlow().compute_panel(df, scales=None, aes_bind="bogus")
 
 
@@ -622,3 +622,35 @@ def test_stat_flow_compute_panel_with_order() -> None:
     out = StatFlow().compute_panel(df, scales=None)
     # No assertion on values — just ensure the pipeline runs.
     assert {"ymin", "ymax", "y"}.issubset(out.columns)
+
+
+# --------------------------------------------------------------------------- #
+# match.arg partial-matching parity (R: ``match.arg`` in stat-flow.r:188 and
+# stat-alluvium.r:236; both accept unique-prefix matches like ``"fl"`` -> ``"flows"``).
+# --------------------------------------------------------------------------- #
+
+
+def _aes_bind_panel() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "x": [1, 1, 2, 2],
+            "stratum": ["A", "B", "A", "B"],
+            "alluvium": [1, 2, 1, 2],
+            "y": [1.0, 1.0, 1.0, 1.0],
+        }
+    )
+
+
+def test_stat_flow_aes_bind_partial_match_fl() -> None:
+    """``aes_bind='fl'`` partial-matches ``'flows'`` (R ``match.arg``)."""
+    StatFlow().compute_panel(_aes_bind_panel(), scales=None, aes_bind="fl")
+
+
+def test_stat_flow_aes_bind_partial_match_n() -> None:
+    """``aes_bind='n'`` partial-matches ``'none'`` (R ``match.arg``)."""
+    StatFlow().compute_panel(_aes_bind_panel(), scales=None, aes_bind="n")
+
+
+def test_stat_alluvium_aes_bind_partial_match_a() -> None:
+    """``aes_bind='a'`` partial-matches ``'alluvia'`` (R ``match.arg``)."""
+    StatAlluvium().compute_panel(_aes_bind_panel(), scales=None, aes_bind="a")

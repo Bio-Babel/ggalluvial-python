@@ -65,6 +65,70 @@ def test_lode_ordering_deprecated_1d_broadcasts() -> None:
     assert {"ymin", "ymax"}.issubset(out.columns)
 
 
+def test_lode_ordering_1d_column_major_flatten_matches_R() -> None:
+    """1-D ``lode_ordering`` re-uses the input vector verbatim at each axis.
+
+    Mirrors R's ``matrix(v, nrow, ncol)`` + ``as.vector(matrix)`` which is
+    column-major: every axis sees the same ranking ``v[0..n-1]``.  Locks
+    in the column-major flatten fix in ``stat_alluvium.py``.
+    """
+    df = pd.DataFrame(
+        {
+            "x": list(range(1, 4)) * 4,
+            "stratum": ["X", "X", "X"] + ["X", "X", "X"] + ["Y", "Y", "Y"] + ["Y", "Y", "Y"],
+            "alluvium": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+            "y": [1.0] * 12,
+        }
+    )
+    v = np.array([4, 1, 3, 2])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        out = StatAlluvium().compute_panel(df, scales=None, lode_ordering=v)
+    out = out.sort_values(["x", "alluvium"]).reset_index(drop=True)
+    # R reference (gold-standard via ``ggrepel-dev`` Rscript): at every x,
+    # alluvium 1 sits in stratum X at y=2.5, alluvium 2 in X at y=3.5,
+    # alluvium 3 in Y at y=0.5 (or 1.5), alluvium 4 in Y at y=1.5 (or 0.5).
+    # The X-stratum y values are identical at all 3 axes because the input
+    # vector is reused verbatim by R's column-major flatten.
+    assert list(out.loc[out["x"] == 1, "y"]) == [2.5, 3.5, 0.5, 1.5]
+    assert list(out.loc[out["x"] == 2, "y"]) == [3.5, 2.5, 1.5, 0.5]
+    assert list(out.loc[out["x"] == 3, "y"]) == [2.5, 3.5, 0.5, 1.5]
+
+
+def test_lode_ordering_2d_column_major_flatten_matches_R() -> None:
+    """2-D ``lode_ordering`` flattens column-major (R ``as.vector(matrix)``).
+
+    Each column of the matrix becomes the ranking at the corresponding
+    axis.  Locks in the column-major flatten fix.
+    """
+    df = pd.DataFrame(
+        {
+            "x": list(range(1, 4)) * 4,
+            "stratum": ["X", "X", "X"] + ["X", "X", "X"] + ["Y", "Y", "Y"] + ["Y", "Y", "Y"],
+            "alluvium": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+            "y": [1.0] * 12,
+        }
+    )
+    # Column-major fill of c(4,1,3,2, 1,2,3,4, 3,4,1,2):
+    #   col1 = [4,1,3,2], col2 = [1,2,3,4], col3 = [3,4,1,2]
+    m = np.array(
+        [
+            [4, 1, 3],
+            [1, 2, 4],
+            [3, 3, 1],
+            [2, 4, 2],
+        ]
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        out = StatAlluvium().compute_panel(df, scales=None, lode_ordering=m)
+    out = out.sort_values(["x", "alluvium"]).reset_index(drop=True)
+    # R reference (verified via Rscript):
+    assert list(out.loc[out["x"] == 1, "y"]) == [2.5, 3.5, 1.5, 0.5]
+    assert list(out.loc[out["x"] == 2, "y"]) == [3.5, 2.5, 0.5, 1.5]
+    assert list(out.loc[out["x"] == 3, "y"]) == [2.5, 3.5, 0.5, 1.5]
+
+
 def test_lode_ordering_with_order_already_present_warns() -> None:
     """Existing ``order`` column means ``lode_ordering`` is ignored with warning."""
     df = _alluvium_panel_data()

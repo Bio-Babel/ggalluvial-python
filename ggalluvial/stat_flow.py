@@ -14,7 +14,13 @@ from ggplot2_py.stat import Stat
 
 from ._devel import deprecate_parameter
 from ._options import get_option
-from ._utils import COLOR_DIFF_AESTHETICS, TEXT_AESTHETICS, factor_interaction, xtfrm
+from ._utils import (
+    COLOR_DIFF_AESTHETICS,
+    TEXT_AESTHETICS,
+    factor_interaction,
+    match_arg,
+    xtfrm,
+)
 from .alluvial_data import to_lodes_form
 from .stat_stratum import _only
 from .stat_utils import (
@@ -242,20 +248,17 @@ class StatFlow(Stat):
             if isinstance(aes_bind, bool):
                 # R sets ``aes.bind.rep <- if (aes.bind) "flow" else "none"``
                 # and immediately ``match.arg`` partial-matches ``"flow"`` to
-                # ``"flows"``.  Mirror that here so the warning text reads
-                # the same as R but the canonical value matches the choices
-                # below.
+                # ``"flows"``.  Defer the partial-match resolution to
+                # ``match_arg`` below so the warning text still reads "flow"
+                # (matching R's user-facing message).
                 rep = "flow" if aes_bind else "none"
                 warnings.warn(
                     "Logical values of `aes_bind` are deprecated; "
                     f"replacing {aes_bind} with '{rep}'.",
                     stacklevel=2,
                 )
-                aes_bind = "flows" if rep == "flow" else rep
-            if aes_bind not in ("none", "flows", "alluvia"):
-                raise ValueError(
-                    f"`aes_bind` must be 'none' / 'flows' / 'alluvia'; got {aes_bind!r}"
-                )
+                aes_bind = rep
+            aes_bind = match_arg(aes_bind, ("none", "flows", "alluvia"))
             if aes_bind == "alluvia":
                 warnings.warn(
                     "`aes_bind = 'alluvia'` only available for `geom_alluvium()`; "

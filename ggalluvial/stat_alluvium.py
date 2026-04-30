@@ -14,7 +14,13 @@ from ggplot2_py.stat import Stat
 
 from ._devel import deprecate_parameter
 from ._options import get_option
-from ._utils import COLOR_DIFF_AESTHETICS, TEXT_AESTHETICS, factor_interaction, xtfrm
+from ._utils import (
+    COLOR_DIFF_AESTHETICS,
+    TEXT_AESTHETICS,
+    factor_interaction,
+    match_arg,
+    xtfrm,
+)
 from .alluvial_data import to_alluvia_form, to_lodes_form
 from .lode_guidance import (
     lode_backfront,
@@ -261,7 +267,9 @@ class StatAlluvium(Stat):
                         lode_ordering[:, None],
                         (len(lode_ordering), data["x"].nunique()),
                     )
-                data["order"] = np.asarray(lode_ordering).flatten()
+                # R `as.vector(matrix)` flattens column-major; mirror with
+                # ``order="F"`` so each axis re-uses the input vector verbatim.
+                data["order"] = np.asarray(lode_ordering).flatten(order="F")
             else:
                 warnings.warn(
                     "Aesthetic `order` is specified, "
@@ -284,10 +292,7 @@ class StatAlluvium(Stat):
                     stacklevel=2,
                 )
                 aes_bind = rep
-            if aes_bind not in ("none", "flows", "alluvia"):
-                raise ValueError(
-                    f"`aes_bind` must be 'none' / 'flows' / 'alluvia'; got {aes_bind!r}"
-                )
+            aes_bind = match_arg(aes_bind, ("none", "flows", "alluvia"))
 
         data = data.copy()
         data["yneg"] = data["y"] < 0

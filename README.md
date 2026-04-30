@@ -1,17 +1,23 @@
 # ggalluvial-python
 
-Python port of the R **ggalluvial** package (version 0.12.6+285f734).
+[![PyPI](https://img.shields.io/pypi/v/ggalluvial-python)](https://pypi.org/project/ggalluvial-python/)
+
+Python port of the R [**ggalluvial**](https://github.com/corybrunson/ggalluvial) alluvial-plot grammar of graphics.
+
+The port mirrors ggalluvial's R API 1:1 on top of `ggplot2-python`, preserving stat/geom semantics, lode-guidance ordering, and the `alluvia`/`lodes` data-shape contract.
 
 ## Installation
 
 ```bash
-pip install -e ".[dev]"
+pip install ggalluvial-python                # from PyPI
 ```
 
-## Quick Start
+For local development:
 
-```python
-import ggalluvial
+```bash
+git clone https://github.com/corybrunson/ggalluvial.git
+cd ggalluvial
+pip install -e ".[dev]"
 ```
 
 ## Documentation
@@ -20,3 +26,4 @@ import ggalluvial
 pip install -e ".[docs]"
 mkdocs serve
 ```
+

@@ -47,8 +47,11 @@ from .stat_flow import StatFlow, stat_flow
 from .stat_stratum import StatStratum, stat_stratum
 
 __version__ = "0.12.6"
+__r_commit__ = "285f734"
 
 __all__ = [
+    "__version__",
+    "__r_commit__",
     # ggproto-equivalent classes (7)
     "GeomAlluvium",
     "GeomFlow",

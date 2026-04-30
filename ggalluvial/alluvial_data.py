@@ -627,6 +627,16 @@ def to_alluvia_form(
     res = res.sort_values(
         index_cols, na_position="last", kind="stable"
     ).reset_index(drop=True)
+    # R ``tidyr::spread`` sorts the pivoted columns by factor level when
+    # ``key_var`` is a factor; pandas ``pivot`` preserves observed-input
+    # order regardless of dtype.  Reorder to match R when ``key_var`` is
+    # Categorical.
+    if isinstance(work[key_var].dtype, pd.CategoricalDtype):
+        observed_keys = [
+            c for c in work[key_var].cat.categories
+            if c in res.columns
+        ]
+        res = res[index_cols + observed_keys]
 
     if distill_data is not None:
         res = distill_data.merge(res, on=id_var, how="right")

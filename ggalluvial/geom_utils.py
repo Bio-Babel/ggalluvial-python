@@ -18,6 +18,8 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit as _expit
 
+from ._utils import match_arg
+
 __all__ = [
     "rect_to_poly",
     "unit_cubic",
@@ -201,10 +203,7 @@ def make_curve_fun(
     Callable[[np.ndarray], np.ndarray]
         Function that maps ``[0, 1]`` to ``[0, 1]``.
     """
-    if curve_type not in CURVE_TYPES:
-        raise ValueError(
-            f"`curve_type` must be one of {CURVE_TYPES}; got {curve_type!r}"
-        )
+    curve_type = match_arg(curve_type, CURVE_TYPES)
     if curve_type == "linear":
         return lambda x: np.asarray(x, dtype=float)
     if curve_type == "cubic":

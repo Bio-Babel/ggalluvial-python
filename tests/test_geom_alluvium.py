@@ -89,7 +89,7 @@ def test_geom_alluvium_constructor_returns_layer() -> None:
 
 
 def test_geom_alluvium_invalid_outline_type() -> None:
-    with pytest.raises(ValueError, match="outline_type"):
+    with pytest.raises(ValueError, match="should be one of"):
         geom_alluvium(outline_type="weird")
 
 

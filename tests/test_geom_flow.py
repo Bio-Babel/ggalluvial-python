@@ -98,12 +98,12 @@ def test_geom_flow_constructor_returns_layer() -> None:
 
 
 def test_geom_flow_invalid_outline_type() -> None:
-    with pytest.raises(ValueError, match="outline_type"):
+    with pytest.raises(ValueError, match="should be one of"):
         geom_flow(outline_type="weird")
 
 
 def test_geom_flow_invalid_aes_flow() -> None:
-    with pytest.raises(ValueError, match="aes_flow"):
+    with pytest.raises(ValueError, match="should be one of"):
         geom_flow(aes_flow="sideways")
 
 

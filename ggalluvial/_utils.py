@@ -11,12 +11,31 @@ __all__ = [
     "COLOR_DIFF_AESTHETICS",
     "TEXT_AESTHETICS",
     "DISTILL_VALS",
+    "match_arg",
     "most",
     "null_default",
     "or_else",
     "xtfrm",
     "factor_interaction",
 ]
+
+
+def match_arg(arg: Any, choices: Sequence[str]) -> str:
+    """Equivalent of R ``match.arg(arg, choices)``.
+
+    Implements R's ``pmatch`` semantics: an exact match wins; otherwise a
+    unique prefix match is accepted; otherwise (zero or multiple prefix
+    matches) ``ValueError`` is raised with R's "should be one of …" wording.
+    """
+    if not isinstance(arg, str):
+        raise TypeError(f"`arg` must be a string; got {type(arg).__name__}")
+    if arg in choices:
+        return arg
+    prefix_hits = [c for c in choices if c.startswith(arg)]
+    if len(prefix_hits) == 1:
+        return prefix_hits[0]
+    quoted = ", ".join(f'"{c}"' for c in choices)
+    raise ValueError(f"'arg' should be one of {quoted}")
 
 
 # Color and differentiation aesthetics (R order preserved).

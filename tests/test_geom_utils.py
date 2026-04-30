@@ -104,7 +104,7 @@ def test_curves_endpoints() -> None:
 
 
 def test_make_curve_fun_unknown() -> None:
-    with pytest.raises(ValueError, match="curve_type"):
+    with pytest.raises(ValueError, match="should be one of"):
         make_curve_fun("not-a-curve", None)
 
 
