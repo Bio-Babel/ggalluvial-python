@@ -1,0 +1,33 @@
+id: ggalluvial.lode_backfront
+import_path: ggalluvial.lode_guidance.lode_backfront
+kind: function
+signature: "lode_backfront(n, i) -> numpy.ndarray"
+purpose: "Lode-guidance function: exhaust the backward axes first, then the forward axes, i.e. i, i-1..1, i+1..n."
+description: >
+  Returns a 1-based integer permutation of `range(1, n+1)` beginning with
+  `i`, extending completely backward (decreasing) before switching to
+  extend completely forward (increasing). Usable via
+  `lode_guidance="backfront"` — minimises crossings between the axes
+  behind the index axis at the cost of crossings ahead of it (per the
+  "order-rectangles" tutorial). `lode_leftright` is a plain alias of this
+  function (same object).
+parameters:
+  - name: n
+    type: int
+    required: true
+    description: Positive length of the permutation.
+  - name: i
+    type: int
+    required: true
+    description: "Starting (index) axis, 1 <= i <= n."
+mutates: "execution_class=pure; no mutation; deterministic function of (n, i)."
+returns: "numpy.ndarray — 1-based integer permutation of 1..n: i, then decreasing to 1, then increasing to n."
+requires: []
+writes: []
+examples:
+  - "gga.lode_backfront(4, 3)  # -> array([3, 2, 1, 4])"
+  - "gga.stat_alluvium(aes(fill='class'), lode_guidance='backfront')"
+failure_fixes: []
+related:
+  - ggalluvial.lode_leftright
+  - ggalluvial.lode_frontback

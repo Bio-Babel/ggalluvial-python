@@ -1,0 +1,75 @@
+id: ggalluvial.to_lodes_form
+import_path: ggalluvial.alluvial_data.to_lodes_form
+kind: function
+signature: "to_lodes_form(data, *axes_args, axes=None, key='x', value='stratum', id='alluvium', diffuse=False, discern=False) -> pandas.DataFrame"
+purpose: "Reshape data from alluvia (wide) form to lodes (long) form by gathering the axis columns."
+description: >
+  Melts the axis columns identified by `axes`/`axes_args` into a single
+  `key`/`value` pair (one row per subject-axis combination) and assigns a
+  fresh integer `id` column per input row. Raises `ValueError` if `data` is
+  not in alluvia form per `is_alluvia_form`. `diffuse=True` (or a column
+  subset) keeps the named axis columns alongside the gathered output instead
+  of dropping them; `discern=True` suffixes stratum values that repeat
+  across axes so each is unique to its axis. `key` is returned as a
+  Categorical in axis-input order, `value` as a Categorical over the
+  combined stratum levels. Inverse of `to_alluvia_form`.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: Input frame in alluvia form.
+  - name: axes_args
+    type: "str | int (variadic)"
+    required: false
+    description: Positional axis columns, alternative to `axes=`.
+  - name: axes
+    type: "sequence of str | int | None"
+    required: false
+    default: null
+    description: Explicit axis columns; defaults to all columns when both this and axes_args are omitted.
+  - name: key
+    type: str
+    required: false
+    default: x
+    description: Output column name for the axis label.
+  - name: value
+    type: str
+    required: false
+    default: stratum
+    description: Output column name for the stratum value.
+  - name: id
+    type: str
+    required: false
+    default: alluvium
+    description: Output column name for the per-row alluvium id.
+  - name: diffuse
+    type: "bool | column-spec | sequence of column-spec"
+    required: false
+    default: false
+    description: "True keeps all axis columns alongside the gathered output; False keeps none; a sequence selects a subset of axis columns to keep (must be a subset of `axes`)."
+  - name: discern
+    type: bool
+    required: false
+    default: false
+    description: If True, suffix duplicate factor levels across axes so each stratum value is unique to its axis.
+returns: "pandas.DataFrame — long-form data with columns [<diffuse>..., id, key, value]."
+mutates: "execution_class=pure; returns a new DataFrame, does not modify `data` in place."
+requires: []
+writes: []
+examples:
+  - "gga.to_lodes_form(titanic, axes=['Class', 'Sex', 'Age'], key='Demographic')"
+  - "gga.to_lodes_form(ucb_alluvia, axes=['Admit', 'Gender', 'Dept'], id='Cohort')"
+failure_fixes:
+  - when: "raises ValueError('`data` is not in alluvia form ...')"
+    suggest:
+      - "Call `gga.is_alluvia_form(data, axes=axes)` first to see which check fails."
+      - "Ensure the `axes` columns are the wide-form category columns, not already-reshaped long columns."
+    explanation: "to_lodes_form validates alluvia-form shape internally before reshaping and aborts rather than silently melting invalid data."
+  - when: "duplicate stratum values appear at multiple axes (e.g. 'A' at both axis1 and axis2)"
+    suggest:
+      - "Pass `discern=True` to suffix same-named strata per axis so they render as distinct rectangles."
+    explanation: "Without discern, identically-named strata at different axes share one factor level and are visually merged."
+related:
+  - ggalluvial.to_alluvia_form
+  - ggalluvial.is_alluvia_form
+  - ggalluvial.is_lodes_form

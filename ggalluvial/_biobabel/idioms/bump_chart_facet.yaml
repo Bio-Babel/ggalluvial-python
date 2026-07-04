@@ -1,0 +1,41 @@
+id: ggalluvial.bump_chart_facet
+name: "Faceted bump chart across a continuous, time-like axis"
+description: >
+  When `x` is continuous (e.g. a year) rather than a small set of
+  categorical axes, `geom_alluvium` with `decreasing=False,
+  outline_type='upper'` produces a bump chart tracking each `alluvium`
+  category's rank over time; `facet_wrap` splits it by a grouping
+  variable. From `tutorials/ggalluvial.ipynb`'s Refugees time-series
+  example.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import (
+      ggplot, aes, theme_bw, theme, element_text,
+      scale_x_continuous, scale_fill_brewer, scale_color_brewer,
+      facet_wrap, vars, ggtitle,
+  )
+
+  refugees = pd.DataFrame({
+      "country": ["Syria", "Syria", "Iraq", "Iraq"],
+      "year": [2012, 2013, 2012, 2013],
+      "refugees": [728603, 2457255, 214594, 215338],
+      "region": ["Middle East"] * 4,
+  })
+
+  p = (
+      ggplot(refugees, aes(x="year", y="refugees", alluvium="country"))
+      + gga.geom_alluvium(aes(fill="country", colour="country"),
+                          alpha=0.75, decreasing=False, outline_type="upper")
+      + scale_x_continuous(breaks=[2012, 2013])
+      + theme_bw()
+      + theme(axis_text_x=element_text(angle=-30, hjust=0))
+      + scale_fill_brewer(type="qual", palette="Set3")
+      + scale_color_brewer(type="qual", palette="Set3")
+      + facet_wrap(vars("region"), scales="fixed")
+      + ggtitle("Refugee volume by country and region")
+  )
+typical_use_case: "Tracking how a set of categories' magnitudes rank against each other across a continuous time axis, split by a facet variable."
+applicable_to:
+  - ggalluvial.geom_alluvium
+  - ggalluvial.diagram_vocabulary

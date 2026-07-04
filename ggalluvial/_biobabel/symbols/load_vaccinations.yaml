@@ -1,0 +1,24 @@
+id: ggalluvial.load_vaccinations
+import_path: ggalluvial.datasets.load_vaccinations
+kind: function
+signature: "load_vaccinations() -> pandas.DataFrame"
+purpose: "Load the bundled `vaccinations` example dataset (influenza-vaccination survey responses)."
+description: >
+  Returns a fresh copy of the `vaccinations` dataset: 117 rows x 6 columns
+  (`survey`, `freq`, `subject`, `response`, `start_date`, `end_date`).
+  `survey` and `response` are Categorical; the date columns are
+  `datetime64[ns]`. Backed by a bundled parquet file under
+  `ggalluvial/resources/`; equivalent to the module-level lazy attribute
+  `gga.vaccinations` (same data, cached after first access) except this
+  function always reads a fresh copy.
+parameters: []
+mutates: "execution_class=pure; reads a bundled resource file, no external I/O or global state."
+returns: "pandas.DataFrame — 117 x 6, already in lodes-form-compatible shape for `aes(x='survey', stratum='response', alluvium='subject', y='freq')`."
+requires: []
+writes: []
+examples:
+  - "gga.load_vaccinations()"
+  - "gga.vaccinations  # lazy module-level equivalent"
+failure_fixes: []
+related:
+  - ggalluvial.load_majors

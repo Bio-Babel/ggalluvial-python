@@ -1,0 +1,35 @@
+id: ggalluvial.wide_to_lodes_reshape
+name: "Verify shape, then reshape wide categorical data to lodes form"
+description: >
+  Before plotting, check which shape your data is in with
+  `is_alluvia_form`/`is_lodes_form`, then reshape wide (alluvia) data to
+  long (lodes) data with `to_lodes_form` when you need per-axis `y`
+  weights or a `key` column distinct from the axis names. From the
+  primary tutorial (`tutorials/ggalluvial.ipynb`), reshaping the Titanic
+  wide table before plotting.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+
+  titanic = pd.DataFrame({
+      "Class": ["1st", "2nd", "3rd", "Crew"],
+      "Sex": ["Male", "Male", "Female", "Female"],
+      "Age": ["Adult", "Child", "Adult", "Child"],
+      "Survived": ["No", "Yes", "No", "Yes"],
+      "Freq": [118, 5, 4, 13],
+  })
+
+  assert gga.is_alluvia_form(titanic, axes=["Class", "Sex", "Age"], silent=True)
+
+  titanic_long = gga.to_lodes_form(
+      titanic,
+      axes=["Class", "Sex", "Age"],
+      key="Demographic",
+  )
+  print(titanic_long.head())
+typical_use_case: "Data arrives as one row per subject with one column per categorical axis, but the plot needs per-lode y weights or axis-name flexibility."
+applicable_to:
+  - ggalluvial.alluvial_data_shapes
+  - ggalluvial.to_lodes_form
+  - ggalluvial.is_alluvia_form
+anti_pattern_paired: ggalluvial.deprecated_function_aliases

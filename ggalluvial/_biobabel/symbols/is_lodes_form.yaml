@@ -1,0 +1,66 @@
+id: ggalluvial.is_lodes_form
+import_path: ggalluvial.alluvial_data.is_lodes_form
+kind: function
+signature: "is_lodes_form(data, key, value, id, weight=None, site=None, *, logical=True, silent=False) -> bool | str"
+purpose: "Test whether a DataFrame is in lodes (long) form: one row per lode, unique (key, id) pairs."
+description: >
+  Verifies that `data` has one row per (alluvium `id`, axis `key`) pairing,
+  i.e. the "long" shape consumed directly by `stat_stratum`/`stat_flow`/
+  `stat_alluvium` when passed via `aes(x=key, stratum=value, alluvium=id)`.
+  Warns (and returns False) on duplicated id-axis pairs, warns (but still
+  returns True) on missing id-axis pairs, and warns/returns False when
+  `weight` is non-numeric. `site` groups rows (e.g. by facet/PANEL) before
+  the pairing check via a full-Cartesian-product interaction.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: Input frame to test.
+  - name: key
+    type: "str | int"
+    required: true
+    description: Column encoding the axis (e.g. "x").
+  - name: value
+    type: "str | int"
+    required: true
+    description: Column encoding the stratum value within each axis.
+  - name: id
+    type: "str | int"
+    required: true
+    description: Column linking lodes within an alluvium.
+  - name: weight
+    type: "str | int | None"
+    required: false
+    default: null
+    description: Optional numeric column; non-numeric weight fails the check.
+  - name: site
+    type: "sequence of str | int | None"
+    required: false
+    default: null
+    description: Column(s) to group rows by before checking (key, id) pairings.
+  - name: logical
+    type: bool
+    required: false
+    default: true
+    description: "Must stay True; passing False is defunct and raises a FutureWarning."
+  - name: silent
+    type: bool
+    required: false
+    default: false
+    description: If True, suppress the duplicated/missing-pairing warnings.
+returns: "bool — True iff data is in lodes form (a string status is only returned via the defunct logical=False path)."
+mutates: "execution_class=pure; no mutation; returns a new bool/str, does not modify data."
+requires: []
+writes: []
+examples:
+  - "gga.is_lodes_form(ucb_long, key='x', value='stratum', id='Cohort', silent=True)"
+failure_fixes:
+  - when: "returns False with a 'Duplicated id-axis pairings' warning"
+    suggest:
+      - "Pass `site=` with the grouping column(s) (e.g. a facet/PANEL column) if rows are further subdivided."
+      - "Verify each (key, id) combination appears at most once in `data`."
+    explanation: "Lodes form requires exactly one row per (axis, alluvium) pair; duplicates usually mean the id column is not unique per axis without an extra grouping variable."
+related:
+  - ggalluvial.is_alluvia_form
+  - ggalluvial.to_alluvia_form
+  - ggalluvial.to_lodes_form

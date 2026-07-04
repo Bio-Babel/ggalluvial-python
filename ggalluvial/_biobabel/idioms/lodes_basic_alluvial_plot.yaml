@@ -1,0 +1,38 @@
+id: ggalluvial.lodes_basic_alluvial_plot
+name: "Basic alluvial plot from lodes-form data"
+description: >
+  The canonical alluvial plot: `geom_alluvium` colored by a fill
+  aesthetic, `geom_stratum` for the axis blocks, and
+  `geom_text(stat='stratum')` to label them, all sharing one
+  `aes(x=, stratum=, alluvium=, y=)` mapping. From
+  `tutorials/ggalluvial.ipynb`'s Titanic example.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, scale_x_discrete, geom_text, ggtitle
+
+  titanic_long = pd.DataFrame({
+      "Demographic": ["Class", "Class", "Sex", "Sex"],
+      "alluvium": [1, 2, 1, 2],
+      "stratum": ["1st", "3rd", "Male", "Female"],
+      "Survived": ["No", "Yes", "No", "Yes"],
+      "Freq": [118, 13, 118, 13],
+  })
+
+  p = (
+      ggplot(
+          titanic_long,
+          aes(x="Demographic", stratum="stratum", alluvium="alluvium",
+              y="Freq", label="stratum"),
+      )
+      + scale_x_discrete(expand=(0.05, 0.05))
+      + gga.geom_alluvium(aes(fill="Survived"))
+      + gga.geom_stratum()
+      + geom_text(stat="stratum")
+      + ggtitle("Passengers by class and survival")
+  )
+typical_use_case: "The default starting point for any alluvial diagram once data is in lodes form: colored ribbons, labeled blocks."
+applicable_to:
+  - ggalluvial.diagram_vocabulary
+  - ggalluvial.geom_alluvium
+  - ggalluvial.geom_stratum

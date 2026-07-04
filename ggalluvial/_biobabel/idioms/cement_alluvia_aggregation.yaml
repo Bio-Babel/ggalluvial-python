@@ -1,0 +1,27 @@
+id: ggalluvial.cement_alluvia_aggregation
+name: "Aggregate equivalent alluvia with cement_alluvia"
+description: >
+  `stat_alluvium(cement_alluvia=True)` merges alluvia that share identical
+  values on stratum and every differentiation aesthetic (fill, colour,
+  ...) into one wider ribbon, summing their `y`, instead of drawing many
+  thin overlapping ribbons — useful when the `alluvium` identity is
+  finer-grained than what the plot needs to distinguish visually. This is
+  the current name for the deprecated `aggregate_y` parameter
+  (`ggalluvial/stat_alluvium.py`).
+code_template: |
+  import pandas as pd
+  from ggalluvial.stat_alluvium import StatAlluvium
+
+  data = pd.DataFrame({
+      "x": [1, 2, 1, 2, 1, 2],
+      "stratum": ["A", "A", "A", "A", "B", "B"],
+      "alluvium": ["a", "a", "b", "b", "c", "c"],
+      "y": [1.0, 1.0, 1.0, 1.0, 1.0, 2.0],
+  })
+  out = StatAlluvium.compute_panel(data, scales=None, cement_alluvia=True)
+  print(out[["x", "stratum", "y", "ymin", "ymax"]])
+typical_use_case: "Many fine-grained alluvium ids collapse to the same visual class at every axis; merging them into one ribbon per class avoids visual clutter from overlapping thin ribbons."
+applicable_to:
+  - ggalluvial.stat_alluvium
+  - ggalluvial.StatAlluvium
+anti_pattern_paired: ggalluvial.deprecated_aggregate_y_param

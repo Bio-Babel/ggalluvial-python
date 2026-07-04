@@ -1,0 +1,27 @@
+id: ggalluvial.label_strata_defunct_param
+name: "Using the defunct label_strata / deprecated infer_label parameter instead of aes(label=after_stat(...))"
+applicable_to:
+  - ggalluvial.stat_geom_separation
+detection:
+  regex: "\\b(label_strata|infer_label)\\s*="
+  static_only: true
+why_bad: >
+  `label_strata` is defunct (`ggalluvial/stat_stratum.py`::
+  `StatStratum.compute_panel` calls `defunct_parameter("label_strata", ...)`,
+  emitting a `FutureWarning`) and `infer_label` is deprecated
+  (`stat_stratum.py`, `stat_flow.py`, `stat_alluvium.py` all call
+  `deprecate_parameter("infer_label", ...)`). Both exist only to
+  reproduce old R-side convenience behavior for auto-populating a
+  `label` column; `aes(label=after_stat('stratum'))` /
+  `aes(label=after_stat('lode'))` is the explicit, non-deprecated
+  equivalent and also works when `label` is already mapped to something
+  else (label_strata/infer_label are silently ignored in that case with
+  a warning).
+correct_pattern: ggalluvial.label_strata_with_after_stat
+code_example_wrong: |
+  import ggalluvial as gga
+  gga.stat_stratum(label_strata=True)
+code_example_right: |
+  import ggalluvial as gga
+  from ggplot2_py import aes, after_stat
+  gga.stat_stratum(geom="text", mapping=aes(label=after_stat("stratum")))

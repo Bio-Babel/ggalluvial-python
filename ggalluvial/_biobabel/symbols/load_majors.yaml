@@ -1,0 +1,23 @@
+id: ggalluvial.load_majors
+import_path: ggalluvial.datasets.load_majors
+kind: function
+signature: "load_majors() -> pandas.DataFrame"
+purpose: "Load the bundled `majors` example dataset (student curricula across semesters)."
+description: >
+  Returns a fresh copy of the `majors` dataset: 80 rows x 3 columns
+  (`student`, `semester`, `curriculum`). `semester` is a Categorical with
+  8 levels in `CURR1, CURR3, ..., CURR15` order. Backed by a bundled
+  parquet file under `ggalluvial/resources/`; equivalent to the
+  module-level lazy attribute `gga.majors` (same data, cached after first
+  access) except this function always reads a fresh copy.
+parameters: []
+mutates: "execution_class=pure; reads a bundled resource file, no external I/O or global state."
+returns: "pandas.DataFrame — 80 x 3, already in alluvia-form-compatible shape for `aes(x='semester', stratum='curriculum', alluvium='student')`."
+requires: []
+writes: []
+examples:
+  - "gga.load_majors()"
+  - "gga.majors  # lazy module-level equivalent"
+failure_fixes: []
+related:
+  - ggalluvial.load_vaccinations

@@ -1,0 +1,30 @@
+id: ggalluvial.alluvial_data_shapes
+name: "Alluvia vs. lodes data shape"
+category: data-shape
+description: >
+  The two interchangeable tabular shapes ggalluvial accepts and reshapes
+  between: alluvia form (wide, one row per subject) and lodes form (long,
+  one row per subject-axis pair).
+invariants:
+  - "A stat_stratum/stat_flow/stat_alluvium call site must supply data in EITHER alluvia form (a family of axis columns, e.g. axis1/axis2/... or explicit categorical columns mapped as separate aesthetics) OR lodes form (x + stratum + alluvium aesthetics) — never a mix; get_alluvial_type raises ValueError when it recognizes neither."
+  - "to_lodes_form and to_alluvia_form are exact inverses on data with unique per-id/axis pairings; round-tripping returns the same wide/long structure modulo column order."
+  - "is_alluvia_form/is_lodes_form are pure validity checks; they never reshape data, so a False/warned result must be fixed with to_lodes_form/to_alluvia_form or by editing the axis mapping, not by wrapping the check."
+mental_model: >
+  For R users: identical to the `alluvia`/`lodes` distinction and the
+  `is_alluvia_form`/`is_lodes_form`/`to_lodes_form`/`to_alluvia_form`
+  functions in R ggalluvial; the only Python change is that axis/key/value
+  columns are passed as explicit strings instead of bare/NSE names.
+
+  For Python users: think of `to_lodes_form` as `pandas.melt` specialized
+  for categorical axis columns (it also assigns an id and builds
+  Categorical `key`/`value` outputs), and `to_alluvia_form` as
+  `pandas.pivot` specialized the other way, with a `distill` strategy for
+  columns that vary within an id.
+
+  General: alluvia form is one row per subject with one column per axis
+  (easy to collect/store); lodes form is one row per subject-per-axis
+  (what the stat layers consume internally, and required when different
+  axes need different y-heights, as in the Refugees bump-chart tutorial).
+related_concepts:
+  - ggalluvial.diagram_vocabulary
+  - ggalluvial.stat_geom_separation

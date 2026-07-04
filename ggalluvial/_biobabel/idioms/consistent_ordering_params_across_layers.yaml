@@ -1,0 +1,31 @@
+id: ggalluvial.consistent_ordering_params_across_layers
+name: "Repeat reverse/decreasing/absolute identically on every alluvial layer"
+description: >
+  When overriding `reverse`, `decreasing`, or `absolute` away from their
+  package defaults, set the SAME value on every `stat_stratum`/
+  `stat_flow`/`stat_alluvium`/`geom_alluvium`/`geom_flow`/`geom_stratum`
+  layer in the plot — each layer recomputes its own stacking
+  independently, so a mismatch misaligns strata/lodes/flows that should
+  line up. From `tutorials/order-rectangles.ipynb`'s explicit warning
+  about this caveat.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, geom_text
+
+  toy = pd.DataFrame({
+      "collection": [1, 1, 2, 2],
+      "category": ["X", "Y", "X", "Y"],
+      "subject": ["A", "B", "A", "B"],
+  })
+
+  # `decreasing=True` is set on EVERY layer that positions strata/lodes.
+  p = (
+      ggplot(toy, aes(x="collection", stratum="category"))
+      + gga.stat_stratum(decreasing=True)
+      + gga.stat_stratum(geom="text", mapping=aes(label="category"), decreasing=True)
+  )
+typical_use_case: "A plot combines geom_stratum with geom_alluvium/geom_flow/geom_text(stat='stratum'), and any of reverse/decreasing/absolute is being overridden from its default."
+applicable_to:
+  - ggalluvial.stratum_ordering_controls
+anti_pattern_paired: ggalluvial.mismatched_layer_ordering_params

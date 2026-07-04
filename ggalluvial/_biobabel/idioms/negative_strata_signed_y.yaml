@@ -1,0 +1,33 @@
+id: ggalluvial.negative_strata_signed_y
+name: "Split strata above/below the axis baseline with a signed y aesthetic"
+description: >
+  When `y` carries both positive and negative values, ggalluvial groups
+  observations into negative strata and stacks them below the baseline
+  (mirroring `geom_bar`'s negative-value handling). `absolute=True`
+  (default) mirror-images the negative-strata order relative to the
+  positive strata; `absolute=False` keeps the same vertical order
+  regardless of sign. From
+  `tutorials/order-rectangles.ipynb`'s "Negative strata" section.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, geom_text
+
+  toy_neg = pd.DataFrame({
+      "collection": [1, 1, 2, 2],
+      "category": ["X", "Y", "X", "Y"],
+      "subject": ["A", "B", "A", "B"],
+      "class": ["one", "two", "one", "two"],
+      "sign": [-1, 1, 1, -1],
+  })
+
+  p = (
+      ggplot(toy_neg, aes(x="collection", stratum="category",
+                          alluvium="subject", y="sign"))
+      + gga.geom_flow(aes(fill="class"))
+      + gga.geom_stratum()
+      + geom_text(stat="stratum", mapping=aes(label="category"))
+  )
+typical_use_case: "The data has a natural signed quantity (net change, gain/loss) and strata should visually split above/below a zero baseline."
+applicable_to:
+  - ggalluvial.stratum_ordering_controls

@@ -1,0 +1,23 @@
+id: ggalluvial.GeomStratum
+import_path: ggalluvial.geom_stratum.GeomStratum
+kind: class
+signature: "class GeomStratum(ggplot2_py.geom.GeomRect)"
+purpose: "ggproto-equivalent Geom class (subclass of GeomRect) rendering one rectangle per stratum; underlies geom_stratum()."
+description: >
+  Implements `setup_data` (adds `xmin`/`xmax` from `x` and `width`) and
+  `draw_panel` (builds one 5-vertex polygon grob per stratum row via
+  `rect_to_poly`, mirroring ggplot2's lifted `GeomRect` path).
+  `required_aes = ("x", "y", "ymin", "ymax")`; `default_aes = aes(size=0.5,
+  linewidth=0.5, linetype=1, colour="black", fill="white", alpha=1)`. End
+  users normally call `geom_stratum()` rather than instantiating this
+  class directly.
+parameters: []
+mutates: "execution_class=geom; draw_panel returns grid_py grob objects, does not mutate the input DataFrame."
+returns: "N/A — a class; see geom_stratum() for the layer constructor."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.geom_stratum
+  - ggalluvial.StatStratum

@@ -1,0 +1,23 @@
+id: ggalluvial.GeomAlluvium
+import_path: ggalluvial.geom_alluvium.GeomAlluvium
+kind: class
+signature: "class GeomAlluvium(ggplot2_py.geom.Geom)"
+purpose: "ggproto-equivalent Geom class rendering whole-alluvium x-spline/curve ribbons; underlies geom_alluvium()."
+description: >
+  Implements `setup_data` (adds `knot_pos`, warns when a differentiation
+  aesthetic varies within an alluvium) and `draw_group` (builds one
+  `grid_py` xspline/polygon grob per alluvium via `data_to_alluvium`).
+  `required_aes = ("x", "y", "ymin", "ymax")`;
+  `default_aes = aes(linewidth=0.5, linetype=1, colour="transparent", fill="gray", alpha=0.5)`.
+  End users normally call `geom_alluvium()` rather than instantiating this
+  class directly.
+parameters: []
+mutates: "execution_class=geom; draw_group returns grid_py grob objects, does not mutate the input DataFrame."
+returns: "N/A — a class; see geom_alluvium() for the layer constructor."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.geom_alluvium
+  - ggalluvial.StatAlluvium

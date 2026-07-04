@@ -1,0 +1,31 @@
+id: ggalluvial.aesthetic_binding_lodes
+name: "Group lodes by a differentiation aesthetic with aes_bind"
+description: >
+  Set `aes_bind='flows'` (stat_alluvium/stat_flow) to sort lodes by a
+  differentiation aesthetic (e.g. `fill`) after the other axes' strata
+  but before the alluvium identity, or `aes_bind='alluvia'`
+  (stat_alluvium only) to prioritise the aesthetic even higher, before
+  the other axes' strata. Every alluvium/flow layer that is aesthetically
+  bound in the same plot must map the same aesthetics in the same order.
+  From `tutorials/order-rectangles.ipynb`'s "Aesthetic binding" section.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes
+
+  toy = pd.DataFrame({
+      "collection": [1, 1, 2, 2],
+      "category": ["X", "Y", "X", "Y"],
+      "subject": ["A", "B", "A", "B"],
+      "class": ["one", "two", "one", "two"],
+  })
+
+  p = (
+      ggplot(toy, aes(x="collection", stratum="category", alluvium="subject"))
+      + gga.stat_alluvium(aes(fill="class"), aes_bind="alluvia")
+      + gga.stat_stratum()
+      + gga.stat_alluvium(geom="text", mapping=aes(label="subject"), aes_bind="alluvia")
+  )
+typical_use_case: "Cohorts sharing a differentiation aesthetic (e.g. the same fill group) should be visually clustered together within each stratum."
+applicable_to:
+  - ggalluvial.lode_guidance_and_binding

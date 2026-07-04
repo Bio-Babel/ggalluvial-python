@@ -1,0 +1,23 @@
+id: ggalluvial.deprecated_function_aliases
+name: "Calling a deprecated R-name function alias instead of the current *_form function"
+applicable_to:
+  - ggalluvial.alluvial_data_shapes
+detection:
+  regex: "\\b(to_lodes|to_alluvia|is_alluvial_lodes|is_alluvial_alluvia|is_alluvial)\\("
+  static_only: true
+why_bad: >
+  `is_alluvial`, `is_alluvial_lodes`, `is_alluvial_alluvia`, `to_lodes`,
+  and `to_alluvia` (defined in `ggalluvial/_devel.py`) are compatibility
+  shims kept only for R-name parity: each emits a `DeprecationWarning`
+  and forwards to `is_alluvia_form`/`is_lodes_form`/`to_lodes_form`/
+  `to_alluvia_form`. Calling the alias adds warning noise and an extra
+  indirection with no behavioral benefit; `is_alluvial` additionally
+  dispatches based on which kwargs are present, which is less explicit
+  than calling the target function directly.
+correct_pattern: ggalluvial.wide_to_lodes_reshape
+code_example_wrong: |
+  import ggalluvial as gga
+  gga.to_lodes(titanic_alluvia, axes=["Class", "Sex"])
+code_example_right: |
+  import ggalluvial as gga
+  gga.to_lodes_form(titanic_alluvia, axes=["Class", "Sex"])

@@ -1,0 +1,102 @@
+id: ggalluvial.geom_alluvium
+import_path: ggalluvial.geom_alluvium.geom_alluvium
+kind: function
+signature: "geom_alluvium(mapping=None, data=None, *, stat='alluvium', position='identity', width=1/3, knot_pos=1/4, knot_prop=True, curve_type=None, curve_range=None, segments=None, outline_type='both', na_rm=False, show_legend=None, inherit_aes=True, **kwargs) -> layer"
+purpose: "Layer constructor drawing one continuous x-spline/curve ribbon per alluvium (cohort), spanning every axis it visits."
+description: >
+  Builds a `ggplot2_py` layer using `GeomAlluvium` and, by default,
+  `StatAlluvium`. This is the most common alluvial-diagram geom — used
+  directly in `aes(x=..., stratum=..., alluvium=..., y=...)` plots such as
+  the Titanic and UC Berkeley admissions examples. Draws whole cohorts as
+  single ribbons (as opposed to `geom_flow`, which draws independent
+  segments between adjacent axis pairs and allows lodes to reorder).
+parameters:
+  - name: mapping
+    type: ggplot2_py.aes.Mapping
+    required: false
+    default: null
+    description: Aesthetic mapping, typically aes(x=..., stratum=..., alluvium=..., y=..., fill=...).
+  - name: data
+    type: "pandas.DataFrame | None"
+    required: false
+    default: null
+    description: Layer-specific data; defaults to the plot's data.
+  - name: stat
+    type: "str | Stat"
+    required: false
+    default: alluvium
+    description: Stat computing the lode positions (default StatAlluvium).
+  - name: position
+    type: "str | Position"
+    required: false
+    default: identity
+    description: Position adjustment.
+  - name: width
+    type: float
+    required: false
+    default: 0.333333
+    description: Stratum rectangle width as a proportion of the gap between axes.
+  - name: knot_pos
+    type: float
+    required: false
+    default: 0.25
+    description: Distance of the x-spline control knots from each stratum.
+  - name: knot_prop
+    type: bool
+    required: false
+    default: true
+    description: If True, knot_pos is a proportion of the flow segment's length rather than an absolute offset.
+  - name: curve_type
+    type: "str | None"
+    required: false
+    default: null
+    description: "'xspline' (package default) or one of 'linear', 'cubic', 'quintic', 'sine', 'arctangent', 'sigmoid'; None defers to the package option."
+  - name: curve_range
+    type: "float | None"
+    required: false
+    default: null
+    description: Symmetric asymptote bound for the 'arctangent'/'sigmoid' curve types.
+  - name: segments
+    type: "int | None"
+    required: false
+    default: null
+    description: Number of segments per parametric curve; None defers to the package option (default 48), clamped to >= 3.
+  - name: outline_type
+    type: "'both' | 'upper' | 'lower' | 'full'"
+    required: false
+    default: both
+    description: "Outline rendering mode: both edges outlined, only one edge, or a single filled polygon outline ('full')."
+  - name: na_rm
+    type: bool
+    required: false
+    default: false
+    description: If True, silently drop rows with missing required aesthetics.
+  - name: show_legend
+    type: "bool | None"
+    required: false
+    default: null
+    description: Whether this layer appears in legends.
+  - name: inherit_aes
+    type: bool
+    required: false
+    default: true
+    description: Whether to inherit aesthetics from the plot's top-level mapping.
+returns: "A ggplot2_py layer object to add to a ggplot() with `+`."
+mutates: "execution_class=builder; returns a new layer object; does not mutate the input DataFrame."
+requires: []
+writes: []
+examples:
+  - "gga.geom_alluvium(aes(fill='Survived'))"
+  - "gga.geom_alluvium(aes(fill='Admit'), width=1/12)"
+  - "gga.geom_alluvium(aes(fill='Eye'), width=1/8, knot_pos=0, reverse=False)"
+failure_fixes:
+  - when: "warning 'Some differentiation aesthetics vary within alluvia, and will be diffused by their first value.'"
+    suggest:
+      - "Use `geom_flow()` instead if the aesthetic (e.g. fill) genuinely changes partway through a cohort's path."
+    explanation: "geom_alluvium renders one continuous ribbon per alluvium and can only carry a single aesthetic value per cohort; geom_flow supports per-segment aesthetics."
+related:
+  - ggalluvial.GeomAlluvium
+  - ggalluvial.stat_alluvium
+  - ggalluvial.geom_flow
+  - ggalluvial.geom_lode
+  - ggalluvial.data_to_alluvium

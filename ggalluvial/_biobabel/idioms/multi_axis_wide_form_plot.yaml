@@ -1,0 +1,37 @@
+id: ggalluvial.multi_axis_wide_form_plot
+name: "Plot wide-form data directly with axis1/axis2/... aesthetics"
+description: >
+  Skip an explicit reshape and map wide-form category columns straight to
+  the `axis1`, `axis2`, ... family of aesthetics; `stat_alluvium`/
+  `stat_stratum` recognise and reshape them internally via
+  `get_axes`/`to_lodes_form`. Use `scale_x_discrete(limits=[...])` to
+  control which axes appear and in what order. From
+  `tutorials/ggalluvial.ipynb`'s UC Berkeley admissions example.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import (
+      ggplot, aes, geom_label, after_stat,
+      scale_x_discrete, scale_fill_brewer, ggtitle,
+  )
+
+  ucb_alluvia = pd.DataFrame({
+      "Admit": ["Admitted", "Rejected", "Admitted", "Rejected"],
+      "Gender": ["Male", "Male", "Female", "Female"],
+      "Dept": ["A", "A", "A", "A"],
+      "Freq": [512, 313, 89, 19],
+  })
+
+  p = (
+      ggplot(ucb_alluvia, aes(y="Freq", axis1="Gender", axis2="Dept"))
+      + gga.geom_alluvium(aes(fill="Admit"), width=1 / 12)
+      + gga.geom_stratum(width=1 / 12, fill="black", colour="grey")
+      + geom_label(stat="stratum", mapping=aes(label=after_stat("stratum")))
+      + scale_x_discrete(limits=["Gender", "Dept"], expand=(0.05, 0.05))
+      + scale_fill_brewer(type="qual", palette="Set1")
+      + ggtitle("UC Berkeley admissions by sex and department")
+  )
+typical_use_case: "Data already stored as one categorical column per axis (axis1, axis2, ...), avoiding an explicit to_lodes_form call."
+applicable_to:
+  - ggalluvial.alluvial_data_shapes
+  - ggalluvial.geom_alluvium

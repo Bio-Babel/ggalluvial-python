@@ -1,0 +1,23 @@
+id: ggalluvial.GeomLode
+import_path: ggalluvial.geom_lode.GeomLode
+kind: class
+signature: "class GeomLode(ggplot2_py.geom.Geom)"
+purpose: "ggproto-equivalent Geom class rendering one rectangle per lode; underlies geom_lode()."
+description: >
+  Implements `setup_data` (adds `xmin`/`xmax` from `width`) and
+  `draw_panel` (builds one 5-vertex polygon grob per lode row via
+  `rect_to_poly`, mirroring ggplot2's `GeomRect`). `required_aes = ("x",
+  "y", "ymin", "ymax")`; `default_aes = aes(size=0.5, linewidth=0.5,
+  linetype=1, colour="transparent", fill="gray", alpha=0.5)`. End users
+  normally call `geom_lode()` rather than instantiating this class
+  directly.
+parameters: []
+mutates: "execution_class=geom; draw_panel returns grid_py grob objects, does not mutate the input DataFrame."
+returns: "N/A — a class; see geom_lode() for the layer constructor."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.geom_lode
+  - ggalluvial.GeomStratum

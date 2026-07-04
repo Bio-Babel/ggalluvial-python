@@ -1,0 +1,27 @@
+id: ggalluvial.StatAlluvium
+import_path: ggalluvial.stat_alluvium.StatAlluvium
+kind: class
+signature: "class StatAlluvium(ggplot2_py.stat.Stat)"
+purpose: "ggproto-equivalent Stat class computing per-axis lode positions for a trackable (order-consistent) alluvium ribbon; underlies stat_alluvium()."
+description: >
+  Implements `setup_params` (normalises `lode_ordering` to a 2-D array),
+  `setup_data` (alluvia -> lodes conversion, negate_strata), and
+  `compute_panel` (optional `cement_alluvia` aggregation, `deposit_data`
+  ranking, `lode_guidance`-driven ordering via an internal `guide_lodes`
+  helper, fissure/aesthetic-binding ranks, cumulative y). `required_aes =
+  ("x",)`; `default_aes = aes(weight=1, stratum=None, alluvium=None)`. End
+  users normally call `stat_alluvium()` rather than instantiating this
+  class directly, though `StatAlluvium.compute_panel(...)` can be called
+  directly to inspect the transformed data (as in the "order-rectangles"
+  tutorial).
+parameters: []
+mutates: "execution_class=stat; compute_panel/setup_data return new DataFrames, do not mutate the input in place."
+returns: "N/A — a class; see stat_alluvium() for the layer constructor and compute_panel() for the transformed DataFrame."
+requires: []
+writes: []
+examples:
+  - "StatAlluvium.compute_panel(data2.copy(), scales=None)  # one row per cohort per axis"
+failure_fixes: []
+related:
+  - ggalluvial.stat_alluvium
+  - ggalluvial.GeomAlluvium

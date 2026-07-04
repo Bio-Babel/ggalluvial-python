@@ -1,0 +1,27 @@
+id: ggalluvial.negate_strata_convenience
+name: "Flip selected strata below the baseline with negate_strata (no signed y needed)"
+description: >
+  `negate_strata=[...]` is a Python-port convenience (not requiring a
+  pre-signed `y` column) that flips the named stratum values below the
+  axis baseline, achieving the same visual split as the signed-`y`
+  approach directly from positive data. From
+  `tutorials/order-rectangles.ipynb`'s "negate_strata" section.
+code_template: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, ggtitle
+
+  df = gga.load_vaccinations()
+
+  p = (
+      ggplot(
+          df,
+          aes(x="survey", stratum="response", alluvium="subject",
+              y="freq", fill="response"),
+      )
+      + gga.geom_flow(negate_strata=["Never", "Missing"])
+      + gga.geom_stratum(negate_strata=["Never", "Missing"])
+      + ggtitle("negate_strata: Missing & Never below axis")
+  )
+typical_use_case: "Want to flip a specific stratum value below the baseline (e.g. 'Missing'/'Never' responses) without restructuring y into signed values."
+applicable_to:
+  - ggalluvial.stratum_ordering_controls

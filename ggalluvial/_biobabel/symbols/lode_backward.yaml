@@ -1,0 +1,31 @@
+id: ggalluvial.lode_backward
+import_path: ggalluvial.lode_guidance.lode_backward
+kind: function
+signature: "lode_backward(n, i) -> numpy.ndarray"
+purpose: "Lode-guidance function: put remaining axes in decreasing order, i.e. i, n..i+1, i-1..1."
+description: >
+  Returns a 1-based integer permutation of `range(1, n+1)` beginning with
+  `i`, followed by the other axes in strictly decreasing order. Usable via
+  `lode_guidance="backward"`; keeps the right side of a plot tidy while the
+  left may become messier (per the "order-rectangles" tutorial).
+  `lode_leftward` is a plain alias of this function (same object).
+parameters:
+  - name: n
+    type: int
+    required: true
+    description: Positive length of the permutation.
+  - name: i
+    type: int
+    required: true
+    description: "Starting (index) axis, 1 <= i <= n."
+mutates: "execution_class=pure; no mutation; deterministic function of (n, i)."
+returns: "numpy.ndarray — 1-based integer permutation of 1..n beginning with i, remainder decreasing."
+requires: []
+writes: []
+examples:
+  - "gga.lode_backward(4, 1)  # -> array([1, 4, 3, 2])"
+  - "gga.stat_alluvium(aes(fill='class'), lode_guidance='backward')"
+failure_fixes: []
+related:
+  - ggalluvial.lode_leftward
+  - ggalluvial.lode_forward

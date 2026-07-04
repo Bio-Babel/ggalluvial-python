@@ -1,0 +1,51 @@
+id: ggalluvial.repel_labels_outside_strata
+name: "Repel per-axis labels outside the strata with ggrepel_py.geom_text_repel"
+description: >
+  For publication-quality labeling that neither overflows nor omits
+  small strata, precompute a per-axis label column (NaN everywhere except
+  the target axis, via `np.where`), then use `ggrepel_py.geom_text_repel`
+  with `stat='stratum'`, `direction='y'`, `nudge_x=±0.5`, and `na_rm=True`
+  to push labels outside the strata and vertically apart from each other.
+  Stack one `geom_text_repel` layer per axis you want labeled. From
+  `tutorials/labels.ipynb`'s "Solution 1: ggrepel_py" section.
+code_template: |
+  import numpy as np
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, scale_x_discrete, scale_linetype_manual, theme, ggtitle
+  from ggrepel_py import geom_text_repel
+
+  df = gga.load_vaccinations()
+  first_survey = df["survey"].cat.categories[0]
+  last_survey = df["survey"].cat.categories[-1]
+  df = df.copy()
+  df["label_first"] = np.where(
+      df["survey"] == first_survey, df["response"].astype(str), np.nan
+  )
+  df["label_last"] = np.where(
+      df["survey"] == last_survey, df["response"].astype(str), np.nan
+  )
+
+  p = (
+      ggplot(
+          df,
+          aes(x="survey", stratum="response", alluvium="subject",
+              y="freq", fill="response"),
+      )
+      + scale_x_discrete(expand=(0.4, 0))
+      + gga.geom_flow(width=1 / 4)
+      + gga.geom_stratum(alpha=0.5, width=1 / 4)
+      + scale_linetype_manual(values=["blank", "solid"])
+      + geom_text_repel(
+          aes(label="label_first"), stat="stratum", size=4,
+          direction="y", nudge_x=-0.5, na_rm=True,
+      )
+      + geom_text_repel(
+          aes(label="label_last"), stat="stratum", size=4,
+          direction="y", nudge_x=0.5, na_rm=True,
+      )
+      + theme(legend_position="none")
+      + ggtitle("vaccination survey responses", "labeled with geom_text_repel()")
+  )
+typical_use_case: "Publication-ready labeling where every stratum (even small ones) must keep a visible, non-overlapping label."
+applicable_to:
+  - ggalluvial.stat_stratum

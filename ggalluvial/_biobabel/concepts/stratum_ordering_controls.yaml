@@ -1,0 +1,28 @@
+id: ggalluvial.stratum_ordering_controls
+name: "Stratum ordering: decreasing, reverse, absolute"
+category: layer-consistency
+description: >
+  The three parameters — shared by every stat_*/geom_* layer — that
+  determine vertical stratum order, and the requirement that they be set
+  identically across every alluvial layer in one plot.
+invariants:
+  - "decreasing=None (default) ranks strata by their categorical/factor value; decreasing=True/False instead ranks by aggregated y within each axis."
+  - "reverse=True (the package default) reverses stratum order within each sign group so bars read top-to-bottom in the strata's natural factor order; reverse=False keeps the raw factor order."
+  - "absolute=True (the package default) mirrors the ordering of negative-y strata versus positive-y strata; absolute=False keeps the same vertical ordering regardless of sign."
+  - "If decreasing/reverse/absolute is set on one alluvial layer (stat_stratum/stat_flow/stat_alluvium or their geoms) in a plot, it must be set to the same value on every other alluvial layer in that plot, or the strata/lodes/flows will misalign vertically."
+mental_model: >
+  For R users: identical parameters, identical default values, and the
+  identical layer-consistency caveat documented in
+  `vignettes/order-rectangles.rmd`.
+
+  For Python users: think of this like z-order/stacking-order consistency
+  across multiple independent chart collections drawn on the same axes —
+  each ggalluvial stat independently recomputes stacking, so parameters
+  affecting stacking order must be repeated identically on every layer.
+
+  General: none of these three parameters can be inferred from the data;
+  they are rendering choices that must be threaded by hand through every
+  co-plotted layer (the "order-rectangles" tutorial demonstrates the
+  misalignment that results from forgetting to do so).
+related_concepts:
+  - ggalluvial.lode_guidance_and_binding

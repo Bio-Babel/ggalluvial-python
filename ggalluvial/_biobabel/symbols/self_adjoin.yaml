@@ -1,0 +1,56 @@
+id: ggalluvial.self_adjoin
+import_path: ggalluvial.self_adjoin.self_adjoin
+kind: function
+signature: "self_adjoin(data, key, by=None, link=None, keep_x=None, keep_y=None, suffix=('.x', '.y')) -> pandas.DataFrame"
+purpose: "Self-join a lodes-form DataFrame along adjacent values of `key`, pairing each row with the row at the next step."
+description: >
+  Internal-facing helper (part of the public API but primarily used
+  inside `geom_flow`'s `draw_panel`) that inner-joins two shifted copies
+  of `data` on `by` plus a derived integer `step` (1-based rank of `key`),
+  producing one row per adjacent (step, step+1) pair with `link` columns
+  suffixed by `suffix`. Used to convert stat-computed lodes data into the
+  paired bracket-end coordinates `geom_flow` needs to draw each ribbon
+  between two axes.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: Long-form data (typically stat_*.compute_panel output).
+  - name: key
+    type: "str | int"
+    required: true
+    description: Column indicating sequential position (e.g. "x").
+  - name: by
+    type: "str | sequence of str | None"
+    required: false
+    default: null
+    description: Additional join columns beyond the derived step (e.g. "alluvium").
+  - name: link
+    type: "str | sequence of str | None"
+    required: false
+    default: null
+    description: Columns to suffix and adjoin — each appears twice in the output, once per suffix.
+  - name: keep_x
+    type: "str | sequence of str | None"
+    required: false
+    default: null
+    description: Extra columns to keep on the earlier-step (suffix[0]) side only.
+  - name: keep_y
+    type: "str | sequence of str | None"
+    required: false
+    default: null
+    description: Extra columns to keep on the later-step (suffix[1]) side only.
+  - name: suffix
+    type: "tuple[str, str]"
+    required: false
+    default: "('.x', '.y')"
+    description: Suffixes applied to the link columns.
+returns: "pandas.DataFrame — inner join of two copies of data offset by one key step; `step` is restored to the original key values/dtype."
+mutates: "execution_class=pure; returns a new DataFrame."
+requires: []
+writes: []
+examples:
+  - "gga.self_adjoin(data, key='x', by=['alluvium'], link=['x','xmin','xmax','y','ymin','ymax'], suffix=('.0', '.1'))"
+failure_fixes: []
+related:
+  - ggalluvial.geom_flow

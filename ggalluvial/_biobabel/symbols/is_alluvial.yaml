@@ -1,0 +1,48 @@
+id: ggalluvial.is_alluvial
+import_path: ggalluvial._devel.is_alluvial
+kind: function
+signature: "is_alluvial(data, *args, silent=False, **kwargs) -> bool"
+purpose: "Deprecated dispatch wrapper: routes to is_lodes_form or is_alluvia_form based on the given kwargs."
+description: >
+  Deprecated (emits DeprecationWarning). Dispatches to `is_lodes_form(data,
+  *args, silent=silent, **kwargs)` when `key`, `value`, or `id` is among
+  `kwargs`; otherwise dispatches to `is_alluvia_form(data, *args,
+  silent=silent, **kwargs)`. Raises `ValueError` if both `axes` and one of
+  `key`/`value`/`id` are supplied (mutually exclusive).
+parameters:
+  - name: data
+    type: Any
+    required: true
+    description: Input frame, forwarded to the dispatched function.
+  - name: args
+    type: Any
+    required: false
+    description: Positional args forwarded to the dispatched function.
+  - name: silent
+    type: bool
+    required: false
+    default: false
+    description: Suppress informational messages in the dispatched function.
+  - name: kwargs
+    type: Any
+    required: false
+    description: "Keyword args forwarded; presence of key/value/id selects is_lodes_form, else is_alluvia_form."
+mutates: "execution_class=pure; no mutation."
+returns: "bool — same return type as the dispatched function."
+requires: []
+writes: []
+examples:
+  - "gga.is_alluvial(titanic_lodes, key='Variable', value='Value', id='Index')"
+failure_fixes:
+  - when: "emits DeprecationWarning: 'The function `is_alluvial()` is deprecated'"
+    suggest:
+      - "Call `gga.is_lodes_form(...)` directly when passing key/value/id."
+      - "Call `gga.is_alluvia_form(...)` directly when passing axes."
+    explanation: "is_alluvial is a compatibility shim kept only for R-name parity; new code should call the form-specific function directly."
+  - when: "raises ValueError('mutually exclusive')"
+    suggest:
+      - "Pass either `axes=` or `key`/`value`/`id`, never both."
+    explanation: "The two argument sets select different underlying checks and cannot be combined."
+related:
+  - ggalluvial.is_lodes_form
+  - ggalluvial.is_alluvia_form

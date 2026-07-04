@@ -1,0 +1,33 @@
+id: ggalluvial.lode_zigzag
+import_path: ggalluvial.lode_guidance.lode_zigzag
+kind: function
+signature: "lode_zigzag(n, i) -> numpy.ndarray"
+purpose: "Lode-guidance function: order axes 1..n zigzagging outward from i, starting outward."
+description: >
+  Returns a 1-based integer permutation of `range(1, n+1)` beginning with
+  `i`, used as the `lode_guidance` string name (`"zigzag"`, the package
+  default) or passed directly as a callable to `stat_alluvium`'s
+  `lode_guidance` parameter. Determines the priority order in which axes
+  other than the index axis `i` influence lode ordering within a stratum:
+  nearest axes first, alternating sides, zigzagging outward. `"zigzag"`
+  starts by moving outward (away from center); `lode_zagzig` starts inward.
+parameters:
+  - name: n
+    type: int
+    required: true
+    description: Positive length of the permutation (number of axes).
+  - name: i
+    type: int
+    required: true
+    description: "Starting (index) axis, 1 <= i <= n."
+mutates: "execution_class=pure; no mutation; deterministic function of (n, i)."
+returns: "numpy.ndarray — 1-based integer permutation of 1..n beginning with i."
+requires: []
+writes: []
+examples:
+  - "gga.lode_zigzag(4, 1)  # -> array([1, 2, 3, 4])"
+  - "gga.stat_alluvium(aes(fill='class'), lode_guidance='zigzag')"
+failure_fixes: []
+related:
+  - ggalluvial.lode_zagzig
+  - ggalluvial.stat_alluvium

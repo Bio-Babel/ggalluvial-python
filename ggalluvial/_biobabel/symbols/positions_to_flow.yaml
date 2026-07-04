@@ -1,0 +1,72 @@
+id: ggalluvial.positions_to_flow
+import_path: ggalluvial.geom_flow.positions_to_flow
+kind: function
+signature: "positions_to_flow(x0, x1, ymin0, ymax0, ymin1, ymax1, kp0, kp1, *, knot_prop, curve_type, curve_range, segments) -> pandas.DataFrame"
+purpose: "Low-level coordinate generator for a single flow ribbon between two adjacent axes; used internally by GeomFlow.draw_panel."
+description: >
+  Given the corner and knot positions of one flow segment, returns the
+  polygon path coordinates (`x`, `y`, `shape`, `bound`) that
+  `GeomFlow.draw_panel` feeds to `grid_py.xspline_grob`. `curve_type`
+  selects between an x-spline path (`"spline"`/`"xspline"`, the default)
+  and six parametric curves (`"linear"`, `"cubic"`, `"quintic"`, `"sine"`,
+  `"arctangent"`, `"sigmoid"`) documented on `geom_flow`/`geom_alluvium`.
+  Not normally called directly by end users — reach for the `curve_type`
+  parameter on `geom_flow`/`geom_alluvium` instead.
+parameters:
+  - name: x0
+    type: float
+    required: true
+    description: Left x-position (earlier axis).
+  - name: x1
+    type: float
+    required: true
+    description: Right x-position (later axis).
+  - name: ymin0
+    type: float
+    required: true
+    description: Lower y-bound at x0.
+  - name: ymax0
+    type: float
+    required: true
+    description: Upper y-bound at x0.
+  - name: ymin1
+    type: float
+    required: true
+    description: Lower y-bound at x1.
+  - name: ymax1
+    type: float
+    required: true
+    description: Upper y-bound at x1.
+  - name: kp0
+    type: float
+    required: true
+    description: Knot position offset at x0.
+  - name: kp1
+    type: float
+    required: true
+    description: Knot position offset at x1.
+  - name: knot_prop
+    type: bool
+    required: true
+    description: If True, kp0/kp1 are proportions of the flow length (x1 - x0) rather than absolute offsets.
+  - name: curve_type
+    type: str
+    required: true
+    description: "One of 'spline'/'xspline', 'linear', 'cubic', 'quintic', 'sine', 'arctangent', 'sigmoid'."
+  - name: curve_range
+    type: "float | None"
+    required: true
+    description: Symmetric asymptote bound for the 'arctangent'/'sigmoid' curve types.
+  - name: segments
+    type: "int | None"
+    required: true
+    description: Number of segments for parametric (non-xspline) curves; caller clamps to >= 3.
+returns: "pandas.DataFrame — columns x, y, shape, bound describing the closed ribbon outline (bound=0 lower edge, bound=1 upper edge)."
+mutates: "execution_class=pure; no mutation."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.geom_flow
+  - ggalluvial.data_to_alluvium

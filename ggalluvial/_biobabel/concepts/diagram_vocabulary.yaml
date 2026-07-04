@@ -1,0 +1,25 @@
+id: ggalluvial.diagram_vocabulary
+name: "Axis / stratum / alluvium / lode / flow vocabulary"
+category: core-abstraction
+description: >
+  The five core nouns ggalluvial's grammar is built from, each
+  corresponding to a distinct visual element and a distinct
+  stat/geom pairing.
+invariants:
+  - "An axis is a categorical position on x (or, with coord_flip, y); a stratum is one rectangle at one axis; an alluvium is the whole ribbon connecting one subject's strata across every axis it visits; a flow is the single-segment portion of an alluvium between two ADJACENT axes; a lode is the rectangle where one alluvium intersects one stratum."
+  - "geom_stratum draws strata, geom_alluvium draws whole alluvia, geom_flow draws individual flows, geom_lode draws individual lodes — picking geom_alluvium when a differentiation aesthetic varies within a cohort produces a warning ('will be diffused by their first value') rather than an error, so the mismatch can go unnoticed unless you check for the warning."
+mental_model: >
+  For R users: identical terminology and mapping to R ggalluvial's
+  vignette glossary (`vignettes/ggalluvial.rmd`).
+
+  For Python users: think of alluvium/flow the way you'd think of a
+  multi-segment path vs. one of its segments — an alluvium is the full
+  path across all axes, a flow is one hop of that path.
+
+  General: this vocabulary is exactly what `aes(x=, stratum=,
+  alluvium=)` refer to, and what the "components of the alluvial plot"
+  section of the primary tutorial notebook (`tutorials/ggalluvial.ipynb`)
+  defines.
+related_concepts:
+  - ggalluvial.alluvial_data_shapes
+  - ggalluvial.stat_geom_separation

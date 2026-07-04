@@ -1,0 +1,56 @@
+id: ggalluvial.to_alluvia_form
+import_path: ggalluvial.alluvial_data.to_alluvia_form
+kind: function
+signature: "to_alluvia_form(data, key, value, id, distill=False) -> pandas.DataFrame"
+purpose: "Reshape data from lodes (long) form to alluvia (wide) form by spreading the key column."
+description: >
+  Pivots `data` so each unique `key` value becomes its own column, populated
+  from `value`, with one output row per `id`. Raises `ValueError` if `data`
+  is not in lodes form per `is_lodes_form`. Any other column that varies
+  within an `id` group cannot be represented in a single wide row; `distill`
+  controls what happens to those columns: `False` drops them with a
+  warning, `"first"`/`"last"`/`"most"` keep the first/last/modal observed
+  value, a callable is applied to the within-id Series, and `True` always
+  raises `TypeError` (mirrors R's `stopifnot(is.function(distill))` abort).
+  Inverse of `to_lodes_form`.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: Input frame in lodes form.
+  - name: key
+    type: "str | int"
+    required: true
+    description: Column whose values become new column names.
+  - name: value
+    type: "str | int"
+    required: true
+    description: Column whose values populate the new columns.
+  - name: id
+    type: "str | int"
+    required: true
+    description: Column linking lodes of the same alluvium.
+  - name: distill
+    type: "bool | str | callable"
+    required: false
+    default: false
+    description: "Strategy for columns that vary within an id: False drops with a warning, 'first'/'last'/'most' or a callable distill to one value, True always raises TypeError."
+returns: "pandas.DataFrame — wide-form data, one row per id, one column per unique key value."
+mutates: "execution_class=pure; returns a new DataFrame, does not modify `data` in place."
+requires: []
+writes: []
+examples:
+  - "gga.to_alluvia_form(titanic_lodes, key='Variable', value='Value', id='Index')"
+failure_fixes:
+  - when: "raises TypeError('is.function(distill) is not TRUE')"
+    suggest:
+      - "Pass `distill=\"first\"`, `distill=\"last\"`, `distill=\"most\"`, or a callable instead of `distill=True`."
+    explanation: "`distill=True` is not a usable strategy in R or this port — it exists only to reproduce R's abort path; a concrete strategy name or callable must be supplied."
+  - when: "raises ValueError('`data` is not in lodes form ...')"
+    suggest:
+      - "Call `gga.is_lodes_form(data, key=key, value=value, id=id)` first to see which check fails."
+    explanation: "to_alluvia_form validates lodes-form shape internally (unique (key, id) pairs) before pivoting."
+related:
+  - ggalluvial.to_lodes_form
+  - ggalluvial.is_lodes_form
+  - ggalluvial.is_alluvia_form

@@ -1,0 +1,67 @@
+id: ggalluvial.geom_stratum
+import_path: ggalluvial.geom_stratum.geom_stratum
+kind: function
+signature: "geom_stratum(mapping=None, data=None, *, stat='stratum', position='identity', show_legend=None, inherit_aes=True, width=1/3, na_rm=False, **kwargs) -> layer"
+purpose: "Layer constructor drawing one rectangle per (axis, stratum) block — the labelled vertical bars of an alluvial diagram."
+description: >
+  Builds a `ggplot2_py` layer using `GeomStratum` and, by default,
+  `StatStratum`. Almost always paired with `geom_alluvium`/`geom_flow` in
+  the same plot (and, optionally, `geom_text(stat='stratum')` for
+  labels). Requires the same `reverse=`/`decreasing=`/`absolute=`
+  parameter values as any co-plotted alluvium/flow/lode layer to keep
+  vertical positions aligned.
+parameters:
+  - name: mapping
+    type: ggplot2_py.aes.Mapping
+    required: false
+    default: null
+    description: Aesthetic mapping, typically aes(x=..., stratum=..., alluvium=..., y=...).
+  - name: data
+    type: "pandas.DataFrame | None"
+    required: false
+    default: null
+    description: Layer-specific data; defaults to the plot's data.
+  - name: stat
+    type: "str | Stat"
+    required: false
+    default: stratum
+    description: Stat computing the stratum positions (default StatStratum).
+  - name: position
+    type: "str | Position"
+    required: false
+    default: identity
+    description: Position adjustment.
+  - name: show_legend
+    type: "bool | None"
+    required: false
+    default: null
+    description: Whether this layer appears in legends.
+  - name: inherit_aes
+    type: bool
+    required: false
+    default: true
+    description: Whether to inherit aesthetics from the plot's top-level mapping.
+  - name: width
+    type: float
+    required: false
+    default: 0.333333
+    description: Stratum rectangle width as a proportion of the gap between axes.
+  - name: na_rm
+    type: bool
+    required: false
+    default: false
+    description: If True, silently drop rows with missing required aesthetics.
+returns: "A ggplot2_py layer object to add to a ggplot() with `+`."
+mutates: "execution_class=builder; returns a new layer object; does not mutate the input DataFrame."
+requires: []
+writes: []
+examples:
+  - "gga.geom_stratum()"
+  - "gga.geom_stratum(alpha=0.5, width=1/4)"
+  - "gga.geom_stratum(width=1/12, fill='black', colour='grey')"
+failure_fixes: []
+related:
+  - ggalluvial.GeomStratum
+  - ggalluvial.stat_stratum
+  - ggalluvial.geom_alluvium
+  - ggalluvial.geom_flow

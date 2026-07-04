@@ -1,0 +1,54 @@
+id: ggalluvial.data_to_alluvium
+import_path: ggalluvial.geom_alluvium.data_to_alluvium
+kind: function
+signature: "data_to_alluvium(data, *, knot_prop=True, curve_type='spline', curve_range=None, segments=None) -> pandas.DataFrame"
+purpose: "Low-level coordinate generator for one whole alluvium ribbon spanning all its axes; used internally by GeomAlluvium.draw_group."
+description: >
+  Given `data` with one row per axis the alluvium passes through
+  (required columns `x`, `width`, `ymin`, `ymax`, `knot_pos`), returns the
+  polygon path coordinates (`x`, `y`, `shape`, `bound`) that
+  `GeomAlluvium.draw_group` feeds to `grid_py.xspline_grob`. Handles the
+  single-axis degenerate case (a plain rectangle) and both x-spline and
+  parametric-curve paths, analogous to `positions_to_flow` but spanning
+  every axis of one alluvium in a single call rather than one adjacent
+  pair. Not normally called directly — reach for the `curve_type`
+  parameter on `geom_alluvium` instead.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: One row per axis the alluvium passes through, with x, width, ymin, ymax, knot_pos columns.
+  - name: knot_prop
+    type: bool
+    required: false
+    default: true
+    description: If True, knot_pos values are proportions of each flow segment's length.
+  - name: curve_type
+    type: str
+    required: false
+    default: spline
+    description: "'spline'/'xspline' (default) or one of 'linear', 'cubic', 'quintic', 'sine', 'arctangent', 'sigmoid'."
+  - name: curve_range
+    type: "float | None"
+    required: false
+    default: null
+    description: Symmetric asymptote bound for the 'arctangent'/'sigmoid' curve types.
+  - name: segments
+    type: "int | None"
+    required: false
+    default: null
+    description: "Segments per flow curve for non-spline curve types; required (not defaulted internally) when curve_type is not 'spline'/'xspline'."
+returns: "pandas.DataFrame — columns x, y, shape, bound describing the closed alluvium ribbon outline across all its axes."
+mutates: "execution_class=pure; no mutation."
+requires: []
+writes: []
+examples: []
+failure_fixes:
+  - when: "raises TypeError when curve_type is a parametric curve and segments=None"
+    suggest:
+      - "Pass an explicit integer `segments` (e.g. 48) when using curve_type other than 'spline'/'xspline'."
+      - "Or call via `geom_alluvium(curve_type=...)`, whose layer constructor defaults segments from the package option before this function is invoked."
+    explanation: "Unlike geom_alluvium's layer constructor, data_to_alluvium itself does not default or clamp segments for parametric curve types."
+related:
+  - ggalluvial.geom_alluvium
+  - ggalluvial.positions_to_flow

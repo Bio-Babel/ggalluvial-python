@@ -1,0 +1,26 @@
+id: ggalluvial.stat_geom_separation
+name: "Division of labor between stat_* and geom_*"
+category: architecture
+description: >
+  Why ggalluvial keeps positional/ordering computation (the stat_*
+  classes) strictly separate from rendering (the geom_* classes), and
+  what that separation buys the user.
+invariants:
+  - "Any stat_* output (stat_stratum/stat_flow/stat_alluvium) can be paired with any compatible geom via the `geom=`/`stat=` parameter (e.g. `stat_stratum(geom='text')`, `geom_flow(stat='alluvium')`) — the position math never depends on which geom renders it."
+  - "Parameters that affect the CALCULATION (decreasing, reverse, absolute, discern, lode_guidance, aes_bind, cement_alluvia, negate_strata) live on the stat; parameters that affect RENDERING ONLY (width, knot_pos, knot_prop, curve_type, curve_range, segments, outline_type, aes_flow) live on the geom — each geom's extra_params tuple determines which of these it accepts."
+mental_model: >
+  For R users: identical stat/geom split to R ggalluvial's ggproto
+  architecture (`StatStratum`/`GeomStratum` etc.), explicitly discussed
+  in `vignettes/order-rectangles.rmd`'s "Motivations" section.
+
+  For Python users: this is the same stat/geom separation as core
+  `ggplot2_py` (e.g. `stat_count()` + `geom_bar()`); ggalluvial adds
+  three new stat/geom families rather than inventing a new mechanism.
+
+  General: the practical payoff is that `stat_stratum(geom='text',
+  mapping=aes(label=...))` labels strata at the exact positions
+  `geom_stratum()` draws rectangles at, with zero risk of the two falling
+  out of sync.
+related_concepts:
+  - ggalluvial.stratum_ordering_controls
+  - ggalluvial.diagram_vocabulary

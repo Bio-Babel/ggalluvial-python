@@ -30,6 +30,12 @@ Homepage = "http://corybrunson.github.io/ggalluvial/"
 Source = "https://github.com/corybrunson/ggalluvial"
 Issues = "https://github.com/corybrunson/ggalluvial/issues"
 
+[project.entry-points."biobabel.manifest"]
+ggalluvial = "ggalluvial._biobabel:get_manifest"
+
+[project.entry-points."biobabel.detectors"]
+"ggalluvial.mismatched_layer_ordering_params" = "ggalluvial._biobabel.detectors:mismatched_layer_ordering_params"
+
 [tool.hatch.build.targets.wheel]
 packages = ["ggalluvial"]
 
@@ -44,3 +50,6 @@ exclude = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.biobabel]
+contract_class = "grammar"

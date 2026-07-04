@@ -1,0 +1,30 @@
+id: ggalluvial.to_lodes
+import_path: ggalluvial._devel.to_lodes
+kind: function
+signature: "to_lodes(*args, **kwargs) -> pandas.DataFrame"
+purpose: "Deprecated alias for to_lodes_form."
+description: >
+  Deprecated (emits DeprecationWarning); forwards all arguments verbatim to
+  `to_lodes_form`.
+parameters:
+  - name: args
+    type: Any
+    required: false
+    description: Forwarded to to_lodes_form.
+  - name: kwargs
+    type: Any
+    required: false
+    description: Forwarded to to_lodes_form.
+mutates: "execution_class=pure; no mutation."
+returns: "pandas.DataFrame — return value of to_lodes_form."
+requires: []
+writes: []
+examples:
+  - "gga.to_lodes(titanic_alluvia, axes=['Class', 'Sex'])  # emits DeprecationWarning"
+failure_fixes:
+  - when: "emits DeprecationWarning: '`to_lodes` is deprecated'"
+    suggest:
+      - "Call `gga.to_lodes_form(...)` directly with the same arguments."
+    explanation: "Kept only as an R-name-compatible alias; behavior is identical to to_lodes_form."
+related:
+  - ggalluvial.to_lodes_form

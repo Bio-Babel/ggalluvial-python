@@ -1,0 +1,30 @@
+id: ggalluvial.inspect_stat_transform_directly
+name: "Call Stat*.compute_panel directly to preview the transformed data"
+description: >
+  Before trusting a plot's visual layout, call
+  `StatStratum.compute_panel(data, scales=None)` (or `StatAlluvium`/
+  `StatFlow`) directly on lodes-form data (with required `x`, `stratum`,
+  `y`, `PANEL` columns, plus `alluvium` for the alluvium/flow stats) to
+  inspect the exact `ymin`/`ymax`/`deposit`/`group` values a layer would
+  compute, without rendering anything. From
+  `tutorials/order-rectangles.ipynb`.
+code_template: |
+  import pandas as pd
+  from ggalluvial.stat_stratum import StatStratum
+  from ggalluvial.stat_alluvium import StatAlluvium
+
+  data = pd.DataFrame({
+      "x": [1, 2, 1, 2],
+      "stratum": ["X", "X", "Y", "Y"],
+      "y": [1, 1, 1, 1],
+      "PANEL": [1, 1, 1, 1],
+  })
+  print(StatStratum.compute_panel(data, scales=None))
+
+  data2 = data.assign(alluvium=["A", "A", "B", "B"])
+  print(StatAlluvium.compute_panel(data2.copy(), scales=None))
+typical_use_case: "Debugging why lodes/strata render in an unexpected vertical order, or learning what a stat actually computes before wiring up a full ggplot() call."
+applicable_to:
+  - ggalluvial.stat_geom_separation
+  - ggalluvial.StatStratum
+  - ggalluvial.StatAlluvium

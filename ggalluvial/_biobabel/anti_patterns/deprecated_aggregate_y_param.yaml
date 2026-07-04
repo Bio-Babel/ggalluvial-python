@@ -1,0 +1,22 @@
+id: ggalluvial.deprecated_aggregate_y_param
+name: "Passing aggregate_y= instead of cement_alluvia="
+applicable_to:
+  - ggalluvial.stat_alluvium
+detection:
+  regex: "aggregate_y\\s*="
+  static_only: true
+why_bad: >
+  `aggregate_y` (a `stat_alluvium`/`StatAlluvium.compute_panel`
+  parameter) is deprecated in favor of `cement_alluvia`
+  (`ggalluvial/stat_alluvium.py::StatAlluvium.compute_panel` calls
+  `deprecate_parameter("aggregate_y", "cement_alluvia")` and then simply
+  assigns `cement_alluvia = aggregate_y`) — it is a pure rename with
+  identical semantics, kept only for backward compatibility with older
+  R-ported code.
+correct_pattern: ggalluvial.cement_alluvia_aggregation
+code_example_wrong: |
+  import ggalluvial as gga
+  gga.stat_alluvium(aggregate_y=True)
+code_example_right: |
+  import ggalluvial as gga
+  gga.stat_alluvium(cement_alluvia=True)

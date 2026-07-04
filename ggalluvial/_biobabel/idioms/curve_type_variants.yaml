@@ -1,0 +1,27 @@
+id: ggalluvial.curve_type_variants
+name: "Switch ribbon curve shape with curve_type"
+description: >
+  `geom_flow()`/`geom_alluvium()` default to `curve_type='xspline'`; pass
+  `curve_type='linear'`, `'cubic'`, `'quintic'`, `'sine'`, `'arctangent'`,
+  or `'sigmoid'` to change the ribbon's shape without touching any other
+  parameter. From `tutorials/ggalluvial.ipynb`'s "Curve options" section.
+code_template: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, ggtitle
+
+  df = gga.load_vaccinations()
+
+  p_linear = (
+      ggplot(
+          df,
+          aes(x="survey", stratum="response", alluvium="subject",
+              y="freq", fill="response"),
+      )
+      + gga.geom_stratum()
+      + gga.geom_flow(curve_type="linear")
+      + ggtitle("geom_flow with 'linear' curve")
+  )
+typical_use_case: "The default x-spline ribbon shape is too curvy/soft for the intended chart style; a straight or sigmoid-style transition is wanted instead."
+applicable_to:
+  - ggalluvial.geom_flow
+  - ggalluvial.geom_alluvium

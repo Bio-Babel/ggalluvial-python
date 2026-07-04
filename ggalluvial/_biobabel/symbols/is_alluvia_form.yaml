@@ -1,0 +1,56 @@
+id: ggalluvial.is_alluvia_form
+import_path: ggalluvial.alluvial_data.is_alluvia_form
+kind: function
+signature: "is_alluvia_form(data, *axes_args, axes=None, weight=None, logical=True, silent=False) -> bool | str"
+purpose: "Test whether a DataFrame is in alluvia (wide) form: one row per subject profile across axis columns."
+description: >
+  Verifies the "wide" shape where each row is one alluvium/subject and each
+  axis is its own column (e.g. `axis1`, `axis2`, ... or explicit columns
+  like `Class`, `Sex`, `Age`). Axis columns are given either positionally
+  (`*axes_args`) or via `axes=`; `axes=` takes precedence. Warns (but still
+  returns True) when some stratum combinations have no alluvium. When
+  `weight` is given it must be numeric or the check fails.
+parameters:
+  - name: data
+    type: pandas.DataFrame
+    required: true
+    description: Input frame to test.
+  - name: axes_args
+    type: "str | int (variadic)"
+    required: false
+    description: Positional axis columns, alternative to `axes=`.
+  - name: axes
+    type: "sequence of str | int | None"
+    required: false
+    default: null
+    description: Explicit axis columns; takes precedence over positional args. Defaults to all non-weight columns when omitted.
+  - name: weight
+    type: "str | int | None"
+    required: false
+    default: null
+    description: Optional numeric column.
+  - name: logical
+    type: bool
+    required: false
+    default: true
+    description: "Must stay True; passing False is defunct and raises a FutureWarning."
+  - name: silent
+    type: bool
+    required: false
+    default: false
+    description: If True, suppress the missing-combination warning.
+returns: "bool — True iff data is in alluvia form."
+mutates: "execution_class=pure; no mutation."
+requires: []
+writes: []
+examples:
+  - "gga.is_alluvia_form(titanic, axes=['Class', 'Sex', 'Age', 'Survived'], silent=True)"
+  - "gga.is_alluvia_form(ucb_alluvia, axes=['Admit', 'Gender', 'Dept'], silent=True)"
+failure_fixes:
+  - when: "returns True but warns 'Missing alluvia for some stratum combinations'"
+    suggest:
+      - "This is informational, not an error — the data is still valid alluvia form; the warning just flags sparsity in the full Cartesian product of axis levels."
+    explanation: "Missing combinations only affect plot density, not shape validity."
+related:
+  - ggalluvial.is_lodes_form
+  - ggalluvial.to_lodes_form

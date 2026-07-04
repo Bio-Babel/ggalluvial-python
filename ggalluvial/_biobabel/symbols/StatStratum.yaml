@@ -1,0 +1,27 @@
+id: ggalluvial.StatStratum
+import_path: ggalluvial.stat_stratum.StatStratum
+kind: class
+signature: "class StatStratum(ggplot2_py.stat.Stat)"
+purpose: "ggproto-equivalent Stat class computing stratum (axis-block) positions; underlies stat_stratum()."
+description: >
+  Implements `setup_data` (alluvia -> lodes conversion via `to_lodes_form`
+  when needed, NA policy, negate_strata) and `compute_panel` (aggregates
+  weight/count per (x, stratum), ranks strata via `deposit_data`, computes
+  `ymin`/`ymax`/`y`/`prop`). `required_aes = ("x",)`;
+  `default_aes = aes(weight=1, stratum=None, alluvium=None)`. End users
+  normally call the `stat_stratum()` layer constructor rather than
+  instantiating this class directly, though `StatStratum.compute_panel(...)`
+  can be called directly to inspect the transformed data (as in the
+  "order-rectangles" tutorial).
+parameters: []
+mutates: "execution_class=stat; compute_panel/setup_data return new DataFrames, do not mutate the input in place."
+returns: "N/A — a class; see stat_stratum() for the layer constructor and compute_panel() for the transformed DataFrame."
+requires: []
+writes: []
+examples:
+  - "StatStratum.compute_panel(data, scales=None)  # inspect the transformed positions directly"
+  - "StatStratum.compute_panel(data.copy(), scales=None, reverse=False)"
+failure_fixes: []
+related:
+  - ggalluvial.stat_stratum
+  - ggalluvial.GeomStratum

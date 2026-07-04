@@ -1,0 +1,31 @@
+id: ggalluvial.lode_guidance_and_binding
+name: "Lode guidance and aesthetic binding"
+category: ordering-algorithm
+description: >
+  How stat_alluvium/stat_flow decide the vertical order of lodes WITHIN a
+  stratum, combining the priority of other axes' strata, the
+  lode_guidance permutation function, and optional aesthetic binding.
+invariants:
+  - "Within a stratum, lode order is governed, in priority order, by: (1) the strata at the index axis, (2) the strata at other linked axes (all other axes for stat_alluvium via lode_guidance, or the single adjacent axis for stat_flow), (3) the alluvium/subject identity itself."
+  - "lode_guidance (stat_alluvium only; default 'zigzag') selects which linked axes are consulted first and in what priority: the string names 'zigzag'/'zagzig'/'forward'/'backward'/'frontback'/'backfront' (plus the rightward/leftward/rightleft/leftright aliases) each resolve to one of the ggalluvial.lode_* functions, or a lode_* callable can be passed directly. An unrecognized string raises ValueError rather than falling back silently."
+  - "aes_bind ('none' default) inserts differentiation aesthetics (fill, colour, etc.) into the priority order: 'flows' places them after other axes' strata but before the index axis's own alluvium ordering; 'alluvia' (stat_alluvium only — stat_flow silently downgrades 'alluvia' to 'flows' with a warning) places them before other axes' strata."
+  - "When aes_bind is not 'none', every alluvium/flow layer that's aesthetically bound in the same plot must map the SAME differentiation aesthetics in the SAME order, or their independently-computed orderings diverge and the layers' lodes misalign."
+  - "The `order` aesthetic, when mapped, overrides lode_guidance/aes_bind entirely for the lodes it covers — it is the manual escape hatch for a fully user-specified ordering (the deprecated `lode_ordering` parameter is the older, less composable way to set this)."
+mental_model: >
+  For R users: identical mechanism and identical `lode_guidance`/
+  `aes_bind`/`order` semantics as R ggalluvial's `stat-alluvium.r`/
+  `stat-flow.r`, documented in `vignettes/order-rectangles.rmd`.
+
+  For Python users: think of `lode_guidance` as a custom multi-key sort —
+  it does not sort by one column, it decides which surrounding axes act
+  as tiebreak keys and in what priority, similar to choosing the column
+  order passed to `DataFrame.sort_values(by=[...])`.
+
+  General: this is the single most extensively tutorial-documented piece
+  of ggalluvial's behavior (an entire notebook,
+  `tutorials/order-rectangles.ipynb`, is devoted to it) because it is the
+  least obvious: two visually similar alluvial plots can differ only in
+  which lode_guidance/aes_bind combination was used.
+related_concepts:
+  - ggalluvial.stratum_ordering_controls
+  - ggalluvial.diagram_vocabulary

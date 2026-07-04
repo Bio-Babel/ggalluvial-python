@@ -1,0 +1,30 @@
+id: ggalluvial.to_alluvia
+import_path: ggalluvial._devel.to_alluvia
+kind: function
+signature: "to_alluvia(*args, **kwargs) -> pandas.DataFrame"
+purpose: "Deprecated alias for to_alluvia_form."
+description: >
+  Deprecated (emits DeprecationWarning); forwards all arguments verbatim to
+  `to_alluvia_form`.
+parameters:
+  - name: args
+    type: Any
+    required: false
+    description: Forwarded to to_alluvia_form.
+  - name: kwargs
+    type: Any
+    required: false
+    description: Forwarded to to_alluvia_form.
+mutates: "execution_class=pure; no mutation."
+returns: "pandas.DataFrame — return value of to_alluvia_form."
+requires: []
+writes: []
+examples:
+  - "gga.to_alluvia(titanic_lodes, key='Variable', value='Value', id='Index')  # emits DeprecationWarning"
+failure_fixes:
+  - when: "emits DeprecationWarning: '`to_alluvia` is deprecated'"
+    suggest:
+      - "Call `gga.to_alluvia_form(...)` directly with the same arguments."
+    explanation: "Kept only as an R-name-compatible alias; behavior is identical to to_alluvia_form."
+related:
+  - ggalluvial.to_alluvia_form

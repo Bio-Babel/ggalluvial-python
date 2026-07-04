@@ -1,0 +1,27 @@
+id: ggalluvial.StatFlow
+import_path: ggalluvial.stat_flow.StatFlow
+kind: class
+signature: "class StatFlow(ggplot2_py.stat.Stat)"
+purpose: "ggproto-equivalent Stat class computing flow (ribbon-segment) positions with independent lode ordering per side; underlies stat_flow()."
+description: >
+  Implements `setup_params` (drops None-valued params), `setup_data`
+  (alluvia -> lodes conversion, negate_strata), and `compute_panel`
+  (splits each lode into "from"/"to" halves via a self-join-like stacking
+  step, matches flow halves across the axis boundary, ranks fissures and
+  deposits). `required_aes = ("x",)`; `optional_aes = ("order",)`;
+  `default_aes = aes(weight=1, stratum=None, alluvium=None, order=None)`.
+  End users normally call `stat_flow()` rather than instantiating this
+  class directly, though `StatFlow.compute_panel(...)` can be called
+  directly to inspect the transformed data (as in the "order-rectangles"
+  tutorial).
+parameters: []
+mutates: "execution_class=stat; compute_panel/setup_data return new DataFrames, do not mutate the input in place."
+returns: "N/A — a class; see stat_flow() for the layer constructor and compute_panel() for the transformed DataFrame."
+requires: []
+writes: []
+examples:
+  - "StatFlow.compute_panel(data2.copy(), scales=None)  # one row per cohort per side per flow"
+failure_fixes: []
+related:
+  - ggalluvial.stat_flow
+  - ggalluvial.GeomFlow

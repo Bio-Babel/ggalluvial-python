@@ -1,0 +1,25 @@
+id: ggalluvial.lode_guidance_comparison
+name: "Choose a lode_guidance strategy to control crossing minimisation direction"
+description: >
+  Different `lode_guidance` string names trade off where crossings
+  concentrate: `"zigzag"` (default) balances outward from the index axis,
+  `"backfront"` minimises crossings on the near side at the cost of the
+  far side, `"backward"` keeps the right part of the plot tidy while the
+  left absorbs the mess (`"forward"` is the mirror image). Try
+  `gga.lode_backfront(n, i)`/`gga.lode_backward(n, i)` directly to see
+  the raw permutation before committing to a `lode_guidance=` value on
+  the layer. From `tutorials/order-rectangles.ipynb`'s "Lode guidance"
+  section.
+code_template: |
+  import ggalluvial as gga
+
+  n_axes = 4
+  for i in range(1, n_axes + 1):
+      print(f"lode_zigzag({n_axes}, {i}) = {gga.lode_zigzag(n_axes, i)}")
+      print(f"lode_backfront({n_axes}, {i}) = {gga.lode_backfront(n_axes, i)}")
+
+  # Use the chosen strategy on the layer:
+  # gga.stat_alluvium(aes(fill='class'), lode_guidance='backfront')
+typical_use_case: "The default zigzag lode ordering produces more crossings than desired on one particular side of a multi-axis plot."
+applicable_to:
+  - ggalluvial.lode_guidance_and_binding

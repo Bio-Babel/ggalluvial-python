@@ -1,0 +1,41 @@
+id: ggalluvial.parallel_sets_coord_flip
+name: "Parallel-sets style plot via coord_flip and knot_pos=0"
+description: >
+  Combine `coord_flip()`, `scale_x_continuous(breaks=..., labels=...)`,
+  and `knot_pos=0` on `geom_alluvium` to produce a "parallel sets" plot
+  (horizontal axes, vertical straight-through ribbons) instead of the
+  default vertical-axis alluvial diagram. From
+  `tutorials/ggalluvial.ipynb`'s HairEyeColor example.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+  from ggplot2_py import (
+      ggplot, aes, geom_text, after_stat, guides,
+      scale_fill_manual, scale_x_continuous, coord_flip, ggtitle,
+  )
+
+  hec = pd.DataFrame({
+      "Hair": ["Black", "Brown", "Red", "Blond"],
+      "Eye": ["Brown", "Blue", "Hazel", "Green"],
+      "Sex": ["Male", "Male", "Female", "Female"],
+      "Freq": [32, 53, 10, 3],
+  })
+
+  p = (
+      ggplot(hec, aes(y="Freq", axis1="Hair", axis2="Eye", axis3="Sex"))
+      + gga.geom_alluvium(aes(fill="Eye"), width=1 / 8, knot_pos=0, reverse=False)
+      + scale_fill_manual(values={
+          "Brown": "#70493D", "Hazel": "#E2AC76",
+          "Green": "#3F752B", "Blue": "#81B0E4",
+      })
+      + guides(fill="none")
+      + gga.geom_stratum(alpha=0.25, width=1 / 8, reverse=False)
+      + geom_text(stat="stratum", mapping=aes(label=after_stat("stratum")), reverse=False)
+      + scale_x_continuous(breaks=[1, 2, 3], labels=["Hair", "Eye", "Sex"])
+      + coord_flip()
+      + ggtitle("Parallel-sets style plot")
+  )
+typical_use_case: "A parallel-sets look (straight-through connections, horizontal axes) is preferred over curved alluvial ribbons."
+applicable_to:
+  - ggalluvial.geom_alluvium
+  - ggalluvial.stratum_ordering_controls

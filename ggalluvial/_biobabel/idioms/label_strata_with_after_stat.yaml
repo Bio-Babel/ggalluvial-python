@@ -1,0 +1,27 @@
+id: ggalluvial.label_strata_with_after_stat
+name: "Label strata/lodes with aes(label=after_stat(...)) instead of infer_label/label_strata"
+description: >
+  The current, non-deprecated way to label computed positions is to map
+  `aes(label=after_stat('stratum'))` (on a `stat='stratum'` layer) or
+  `aes(label=after_stat('lode'))` (on `stat='flow'`/`stat='alluvium'`)
+  directly, rather than the removed `label_strata` parameter or the
+  deprecated `infer_label` parameter (`ggalluvial/stat_stratum.py`,
+  `ggalluvial/stat_flow.py`, `ggalluvial/stat_alluvium.py`). Used
+  throughout every tutorial that labels strata (e.g.
+  `tutorials/ggalluvial.ipynb`'s UC Berkeley plot).
+code_template: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, geom_label, after_stat
+
+  df = gga.load_majors()
+
+  p = (
+      ggplot(df, aes(x="semester", stratum="curriculum", alluvium="student"))
+      + gga.geom_stratum()
+      + geom_label(stat="stratum", mapping=aes(label=after_stat("stratum")))
+  )
+typical_use_case: "Any layer needs text labels derived from the stat's own computed stratum/lode value, not a pre-existing data column."
+applicable_to:
+  - ggalluvial.stat_geom_separation
+  - ggalluvial.stat_stratum
+anti_pattern_paired: ggalluvial.label_strata_defunct_param

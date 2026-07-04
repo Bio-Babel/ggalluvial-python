@@ -1,0 +1,32 @@
+id: ggalluvial.suppress_small_stratum_labels_min_y
+name: "Suppress labels on short strata with min_y"
+description: >
+  `geom_text(stat='stratum', min_y=...)` (or `min_y` on `stat_stratum`
+  directly) drops the label for any stratum shorter than the threshold
+  while still drawing all the rectangles at full height — the simplest
+  fix for text overflowing tiny strata. From `tutorials/labels.ipynb`.
+code_template: |
+  import ggalluvial as gga
+  from ggplot2_py import (
+      ggplot, aes, geom_text, scale_x_discrete, theme, ggtitle,
+  )
+
+  df = gga.load_vaccinations()
+
+  p = (
+      ggplot(
+          df,
+          aes(x="survey", stratum="response", alluvium="subject",
+              y="freq", fill="response", label="response"),
+      )
+      + scale_x_discrete(expand=(0.1, 0))
+      + gga.geom_flow(width=1 / 4)
+      + gga.geom_stratum(alpha=0.5, width=1 / 4)
+      + geom_text(stat="stratum", size=4, min_y=100)
+      + theme(legend_position="none")
+      + ggtitle("vaccination survey responses", "labeled with min_y=100")
+  )
+typical_use_case: "geom_text(stat='stratum') labels overflow the smallest strata; a quick, low-effort fix that omits rather than shrinks/repels those labels."
+applicable_to:
+  - ggalluvial.stat_stratum
+  - ggalluvial.diagram_vocabulary

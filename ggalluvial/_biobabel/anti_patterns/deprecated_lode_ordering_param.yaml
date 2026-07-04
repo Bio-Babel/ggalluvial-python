@@ -1,0 +1,24 @@
+id: ggalluvial.deprecated_lode_ordering_param
+name: "Passing lode_ordering= instead of mapping the order aesthetic"
+applicable_to:
+  - ggalluvial.lode_guidance_and_binding
+detection:
+  regex: "lode_ordering\\s*="
+  static_only: true
+why_bad: >
+  `lode_ordering` (a `stat_alluvium`/`StatAlluvium.compute_panel`
+  parameter) is deprecated in favor of the `order` aesthetic
+  (`ggalluvial/stat_alluvium.py::StatAlluvium.compute_panel`): it emits a
+  `DeprecationWarning`, is silently ignored with a warning whenever an
+  `order` aesthetic is already mapped, and its array-flattening semantics
+  (R-style column-major) are easy to get wrong. Mapping `order` directly
+  in `aes()` is explicit or, when only conditionally, allows the caller
+  to see it in the mapping.
+correct_pattern: ggalluvial.manual_lode_order_aesthetic
+code_example_wrong: |
+  import ggalluvial as gga
+  gga.stat_alluvium(lode_ordering=[1, 2, 3, 4, 5])
+code_example_right: |
+  import ggalluvial as gga
+  from ggplot2_py import aes
+  gga.stat_alluvium(aes(order="lode_ord"))

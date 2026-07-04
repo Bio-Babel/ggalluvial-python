@@ -1,0 +1,23 @@
+id: ggalluvial.reverse_factor_levels_for_stack_order
+name: "Reverse a Categorical column's levels to control stratum stacking direction"
+description: >
+  Because `reverse=True` (the default) stacks strata in the strata
+  variable's factor-level order, reversing the underlying
+  `pandas.Categorical` levels before plotting — rather than passing
+  `reverse=False` — is the idiomatic way to get a specific top-to-bottom
+  stacking order without disturbing every other layer's `reverse=`
+  setting. From `tutorials/ggalluvial.ipynb` and
+  `tutorials/labels.ipynb`, both reversing `vaccinations['response']`.
+code_template: |
+  import pandas as pd
+  import ggalluvial as gga
+
+  vaccinations = gga.load_vaccinations()
+  vaccinations["response"] = pd.Categorical(
+      vaccinations["response"],
+      categories=list(reversed(vaccinations["response"].cat.categories)),
+  )
+  # Now plot: strata stack "Always" (top) to "Missing" (bottom).
+typical_use_case: "Need one specific stacking order for a stratum variable without touching the reverse=/decreasing= parameters on every co-plotted layer."
+applicable_to:
+  - ggalluvial.stratum_ordering_controls

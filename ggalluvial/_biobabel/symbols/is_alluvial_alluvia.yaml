@@ -1,0 +1,29 @@
+id: ggalluvial.is_alluvial_alluvia
+import_path: ggalluvial._devel.is_alluvial_alluvia
+kind: function
+signature: "is_alluvial_alluvia(*args, **kwargs) -> bool"
+purpose: "Deprecated alias for is_alluvia_form."
+description: >
+  Deprecated (emits DeprecationWarning); forwards all arguments verbatim to
+  `is_alluvia_form`.
+parameters:
+  - name: args
+    type: Any
+    required: false
+    description: Forwarded to is_alluvia_form.
+  - name: kwargs
+    type: Any
+    required: false
+    description: Forwarded to is_alluvia_form.
+mutates: "execution_class=pure; no mutation."
+returns: "bool — return value of is_alluvia_form."
+requires: []
+writes: []
+examples: []
+failure_fixes:
+  - when: "emits DeprecationWarning: '`is_alluvial_alluvia` is deprecated'"
+    suggest:
+      - "Call `gga.is_alluvia_form(...)` directly with the same arguments."
+    explanation: "Kept only as an R-name-compatible alias; behavior is identical to is_alluvia_form."
+related:
+  - ggalluvial.is_alluvia_form

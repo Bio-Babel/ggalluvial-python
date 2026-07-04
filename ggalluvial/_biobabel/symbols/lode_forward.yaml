@@ -1,0 +1,29 @@
+id: ggalluvial.lode_forward
+import_path: ggalluvial.lode_guidance.lode_forward
+kind: function
+signature: "lode_forward(n, i) -> numpy.ndarray"
+purpose: "Lode-guidance function: put remaining axes in increasing order, i.e. i, 1..i-1, i+1..n."
+description: >
+  Returns a 1-based integer permutation of `range(1, n+1)` beginning with
+  `i`, followed by the other axes in strictly increasing order regardless
+  of their position relative to `i`. Usable via `lode_guidance="forward"`.
+  `lode_rightward` is a plain alias of this function (same object).
+parameters:
+  - name: n
+    type: int
+    required: true
+    description: Positive length of the permutation.
+  - name: i
+    type: int
+    required: true
+    description: "Starting (index) axis, 1 <= i <= n."
+mutates: "execution_class=pure; no mutation; deterministic function of (n, i)."
+returns: "numpy.ndarray — 1-based integer permutation of 1..n beginning with i, remainder increasing."
+requires: []
+writes: []
+examples:
+  - "gga.lode_forward(4, 3)  # -> array([3, 1, 2, 4])"
+failure_fixes: []
+related:
+  - ggalluvial.lode_rightward
+  - ggalluvial.lode_backward

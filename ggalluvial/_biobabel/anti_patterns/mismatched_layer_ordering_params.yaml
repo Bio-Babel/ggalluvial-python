@@ -1,0 +1,37 @@
+id: ggalluvial.mismatched_layer_ordering_params
+name: "Setting reverse/decreasing/absolute to different literal values across alluvial layers in one plot"
+applicable_to:
+  - ggalluvial.stratum_ordering_controls
+detection:
+  detector_id: ggalluvial.mismatched_layer_ordering_params
+  static_only: true
+why_bad: >
+  `stat_stratum`/`stat_flow`/`stat_alluvium` (and their default geoms)
+  each independently recompute stratum/lode stacking order from their own
+  `reverse`/`decreasing`/`absolute` parameters
+  (`ggalluvial/stat_stratum.py`, `ggalluvial/stat_flow.py`,
+  `ggalluvial/stat_alluvium.py`). If two layers in the same plot are
+  given different literal values for the same one of these parameters,
+  their strata/lodes/flows are ranked differently and no longer line up
+  vertically at shared axes — `tutorials/order-rectangles.ipynb`
+  explicitly warns that any override "must be declared in every layer,
+  lest the layers be misaligned."
+correct_pattern: ggalluvial.consistent_ordering_params_across_layers
+code_example_wrong: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes
+
+  p = (
+      ggplot(toy, aes(x="collection", stratum="category"))
+      + gga.stat_stratum(reverse=True)
+      + gga.stat_stratum(geom="text", mapping=aes(label="category"), reverse=False)
+  )
+code_example_right: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes
+
+  p = (
+      ggplot(toy, aes(x="collection", stratum="category"))
+      + gga.stat_stratum(decreasing=True)
+      + gga.stat_stratum(geom="text", mapping=aes(label="category"), decreasing=True)
+  )

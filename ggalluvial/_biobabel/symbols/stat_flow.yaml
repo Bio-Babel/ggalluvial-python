@@ -1,0 +1,112 @@
+id: ggalluvial.stat_flow
+import_path: ggalluvial.stat_flow.stat_flow
+kind: function
+signature: "stat_flow(mapping=None, data=None, *, geom='flow', position='identity', decreasing=None, reverse=None, absolute=None, discern=False, negate_strata=None, aes_bind=None, infer_label=False, min_y=None, max_y=None, na_rm=False, show_legend=None, inherit_aes=True, **kwargs) -> layer"
+purpose: "Layer constructor computing one row per cohort-side-per-flow: the ribbon segments connecting adjacent axes, allowing lodes to reorder ('mix') at each axis."
+description: >
+  Builds a `ggplot2_py` layer using `StatFlow` and, by default,
+  `GeomFlow`. Unlike `stat_alluvium`, `stat_flow` allows the order of
+  lodes within a stratum to differ on the incoming vs. outgoing side,
+  producing less-cluttered but non-trackable ribbons. Each intermediate
+  axis appears twice in the computed output (once as an incoming flow,
+  once as outgoing); the computed `flow` variable (`"from"`/`"to"`) can be
+  used via `after_stat('flow')` to distinguish the two sides, e.g. for
+  label justification.
+parameters:
+  - name: mapping
+    type: ggplot2_py.aes.Mapping
+    required: false
+    default: null
+    description: "Aesthetic mapping; supports the optional `order` aesthetic for manual lode ordering."
+  - name: data
+    type: "pandas.DataFrame | None"
+    required: false
+    default: null
+    description: Layer-specific data; defaults to the plot's data.
+  - name: geom
+    type: "str | Geom"
+    required: false
+    default: flow
+    description: Geom used to render the computed flow segments (default GeomFlow).
+  - name: position
+    type: "str | Position"
+    required: false
+    default: identity
+    description: Position adjustment.
+  - name: decreasing
+    type: "bool | None"
+    required: false
+    default: null
+    description: See stat_stratum; None defers to the package option.
+  - name: reverse
+    type: "bool | None"
+    required: false
+    default: null
+    description: See stat_stratum; None defers to the package option (default True).
+  - name: absolute
+    type: "bool | None"
+    required: false
+    default: null
+    description: See stat_stratum; None defers to the package option (default True).
+  - name: discern
+    type: bool
+    required: false
+    default: false
+    description: When converting alluvia to lodes internally, suffix duplicate stratum labels across axes.
+  - name: negate_strata
+    type: "sequence | None"
+    required: false
+    default: null
+    description: Stratum values to render below the axis baseline.
+  - name: aes_bind
+    type: "None | 'none' | 'flows'"
+    required: false
+    default: null
+    description: "Prioritise differentiation aesthetics (e.g. fill) after the adjacent axis's strata but before the index axis's own strata when ordering flows; None defers to the package option (default 'none'). ('alluvia' is rejected here — only valid for stat_alluvium.)"
+  - name: infer_label
+    type: bool
+    required: false
+    default: false
+    description: "Deprecated. Use aes(label=after_stat('lode')) instead."
+  - name: min_y
+    type: "float | None"
+    required: false
+    default: null
+    description: Drop flow segments whose rendered height is below this threshold.
+  - name: max_y
+    type: "float | None"
+    required: false
+    default: null
+    description: Drop flow segments whose rendered height exceeds this threshold.
+  - name: na_rm
+    type: bool
+    required: false
+    default: false
+    description: If True, silently drop rows with missing required aesthetics.
+  - name: show_legend
+    type: "bool | None"
+    required: false
+    default: null
+    description: Whether this layer appears in legends.
+  - name: inherit_aes
+    type: bool
+    required: false
+    default: true
+    description: Whether to inherit aesthetics from the plot's top-level mapping.
+returns: "A ggplot2_py layer object to add to a ggplot() with `+`."
+mutates: "execution_class=builder; returns a new layer object; does not mutate the input DataFrame."
+requires: []
+writes: []
+examples:
+  - "gga.stat_flow(aes(fill='class'), aes_bind='flows')"
+  - "gga.stat_flow(geom='text', mapping=aes(label='subject', hjust=after_stat('flow') == 'to'))"
+failure_fixes:
+  - when: "passing aes_bind='alluvia' emits a warning and is silently changed to 'flows'"
+    suggest:
+      - "Use `stat_alluvium(aes_bind='alluvia')` instead if you specifically need alluvia-level aesthetic binding — that mode only makes sense when lodes are not allowed to reorder across axes."
+    explanation: "'alluvia' binding requires the cohort-continuity guarantee that only stat_alluvium (not stat_flow) provides."
+related:
+  - ggalluvial.StatFlow
+  - ggalluvial.geom_flow
+  - ggalluvial.stat_alluvium
+  - ggalluvial.stat_stratum

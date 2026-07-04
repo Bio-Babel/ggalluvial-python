@@ -1,0 +1,23 @@
+id: ggalluvial.GeomFlow
+import_path: ggalluvial.geom_flow.GeomFlow
+kind: class
+signature: "class GeomFlow(ggplot2_py.geom.Geom)"
+purpose: "ggproto-equivalent Geom class rendering per-segment x-spline/curve flow ribbons between adjacent axes; underlies geom_flow()."
+description: >
+  Implements `setup_data` (adds `xmin`/`xmax`/`knot_pos`) and `draw_group`
+  (self-joins adjacent-axis lode halves via `self_adjoin`, then builds one
+  `grid_py` xspline/polygon grob per flow segment via `positions_to_flow`).
+  `required_aes = ("x", "y", "ymin", "ymax")`;
+  `default_aes = aes(linewidth=0.5, linetype=1, colour="transparent", fill="gray", alpha=0.5)`.
+  End users normally call `geom_flow()` rather than instantiating this
+  class directly.
+parameters: []
+mutates: "execution_class=geom; draw_group returns grid_py grob objects, does not mutate the input DataFrame."
+returns: "N/A — a class; see geom_flow() for the layer constructor."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.geom_flow
+  - ggalluvial.StatFlow

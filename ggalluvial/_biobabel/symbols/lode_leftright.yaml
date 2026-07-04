@@ -1,0 +1,26 @@
+id: ggalluvial.lode_leftright
+import_path: ggalluvial.lode_guidance.lode_leftright
+kind: function
+signature: "lode_leftright(n, i) -> numpy.ndarray"
+purpose: "Alias of lode_backfront: exhaust the backward axes first, then the forward axes."
+description: >
+  `lode_leftright = lode_backfront` (the exact same function object); kept
+  as a separate public name for the R alias. Usable via
+  `lode_guidance="leftright"`.
+parameters:
+  - name: n
+    type: int
+    required: true
+    description: Positive length of the permutation.
+  - name: i
+    type: int
+    required: true
+    description: "Starting (index) axis, 1 <= i <= n."
+mutates: "execution_class=pure; no mutation; deterministic function of (n, i)."
+returns: "numpy.ndarray — identical to lode_backfront(n, i)."
+requires: []
+writes: []
+examples: []
+failure_fixes: []
+related:
+  - ggalluvial.lode_backfront

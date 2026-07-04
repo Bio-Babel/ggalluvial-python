@@ -1,0 +1,29 @@
+id: ggalluvial.flow_with_lode_guidance
+name: "geom_flow(stat='alluvium', lode_guidance=...) for trackable ribbons with custom ordering"
+description: >
+  Pair `geom_flow` with `stat='alluvium'` (instead of its default
+  `stat='flow'`) to get trackable, order-consistent ribbons while still
+  choosing a non-default `lode_guidance` strategy. From
+  `tutorials/ggalluvial.ipynb`'s student-curricula example.
+code_template: |
+  import ggalluvial as gga
+  from ggplot2_py import ggplot, aes, scale_fill_brewer, theme, ggtitle
+
+  df = gga.load_majors()
+
+  p = (
+      ggplot(
+          df,
+          aes(x="semester", stratum="curriculum", alluvium="student",
+              fill="curriculum", label="curriculum"),
+      )
+      + scale_fill_brewer(type="qual", palette="Set2")
+      + gga.geom_flow(stat="alluvium", lode_guidance="frontback", colour="darkgray")
+      + gga.geom_stratum()
+      + theme(legend_position="bottom")
+      + ggtitle("Student curricula across semesters")
+  )
+typical_use_case: "Want geom_flow's per-segment rendering flexibility but stat_alluvium's cohort-consistent lode ordering."
+applicable_to:
+  - ggalluvial.lode_guidance_and_binding
+  - ggalluvial.geom_flow
