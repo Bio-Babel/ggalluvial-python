@@ -14,35 +14,8 @@ r_package:
   repo: https://github.com/corybrunson/ggalluvial
   version_or_commit: "0.12.6 (285f734)"
   fidelity: full
-capabilities:
-  - alluvial-diagrams
-  - sankey-style-ribbon-plots
-  - categorical-flow-visualization
-domain_tags:
-  - data-visualization
-  - categorical-data
-  - grammar-of-graphics
-task_tags:
-  - plotting
-  - alluvial-diagram
-  - sankey-like-visualization
-  - parallel-sets
-  - bump-chart
-  - wide-long-reshape
 foundation:
   - ggplot2_py
-triggers:
-  - "draw an alluvial diagram / alluvial plot"
-  - "draw a Sankey-style ribbon plot connecting categorical strata across axes"
-  - "make a parallel-sets plot"
-  - "make a bump chart tracking categories across an ordered sequence of axes"
-  - "visualize how subjects/cohorts move between categorical strata across repeated measures or time points"
-  - "reshape wide categorical panel data to/from long 'lodes' form for a flow diagram"
-not_when:
-  - "the data has only one categorical axis with nothing flowing between axes — use a `ggplot2_py` bar or pie geom directly, not ggalluvial"
-  - "the relationships form an arbitrary graph/network rather than a linear sequence of categorical axes — ggalluvial only orders alluvia across ordered axes, it is not a general graph-layout tool"
-  - "the data is purely continuous (no categorical strata to bin into) — use standard `ggplot2_py` continuous geoms"
-  - "an interactive/zoomable Sankey diagram is required — ggalluvial renders static `grid_py` grobs like the rest of `ggplot2_py`"
 templates:
   - id: ggalluvial.alluvial_diagram_basics
     path: templates/alluvial_diagram_basics.py
